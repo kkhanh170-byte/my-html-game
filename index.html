@@ -1307,4 +1307,52 @@ recalc();hp=maxHp;mana=maxMana;
 renderBar();
 })();
 </script>
-</body></html>
+</body></html><!-- BẮT ĐẦU MÀN HÌNH TẢI -->
+<style>
+#loading-screen { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: #1a1a1a; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; color: #fff; font-family: sans-serif; transition: opacity 0.5s ease; }
+.loader-title { font-size: 20px; margin-bottom: 15px; font-weight: bold; text-transform: uppercase; }
+.progress-bar-bg { width: 80%; max-width: 300px; height: 20px; background-color: #333; border-radius: 10px; border: 1px solid #555; overflow: hidden; margin-bottom: 10px; }
+#progress-bar-fill { height: 100%; width: 0%; background-color: #4CAF50; transition: width 0.2s ease; }
+#progress-text { font-size: 16px; }
+</style>
+
+<div id="loading-screen">
+    <div class="loader-title">ĐANG TẢI TÀI NGUYÊN...</div>
+    <div class="progress-bar-bg">
+        <div id="progress-bar-fill"></div>
+    </div>
+    <div id="progress-text">0%</div>
+</div>
+
+<script>
+// KHAI BÁO DANH SÁCH CÁC FILE CẦN TẢI (Bạn hãy điền tên các file ảnh/âm thanh của bạn vào đây)
+const assetsToLoad = [
+    // Ví dụ: 'nhan_vat.png', 'nhac_nen.mp3'
+];
+
+let loadedCount = 0;
+function updateProgress() {
+    loadedCount++;
+    const percent = Math.floor((loadedCount / assetsToLoad.length) * 100);
+    document.getElementById('progress-bar-fill').style.width = percent + '%';
+    document.getElementById('progress-text').innerText = percent + '%';
+    if (loadedCount === assetsToLoad.length) {
+        setTimeout(() => {
+            const loadingScreen = document.getElementById('loading-screen');
+            loadingScreen.style.opacity = '0'; 
+            setTimeout(() => { loadingScreen.style.display = 'none'; }, 500);
+        }, 300);
+    }
+}
+function startPreload() {
+    if (assetsToLoad.length === 0) { document.getElementById('loading-screen').style.display = 'none'; return; }
+    assetsToLoad.forEach(url => {
+        const img = new Image();
+        img.onload = updateProgress;
+        img.onerror = updateProgress;
+        img.src = url;
+    });
+}
+window.onload = startPreload;
+</script>
+<!-- KẾT THÚC MÀN HÌNH TẢI -->
