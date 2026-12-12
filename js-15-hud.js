@@ -29,7 +29,8 @@ let qKey='';
 function renderQ(){
   const balls=document.querySelectorAll('#ballBar .bb.own').length;
   let h='';
-  if(tab==='main'){
+  if(tab==='main'&&window.questHTML){h=window.questHTML()}
+  else if(tab==='main'){
     if(questStage===0)h='<div><b>Tìm Quy Lão</b></div><div>Chạy sang phải tới căn nhà Kame và nói chuyện với Quy Lão.</div>';
     else if(questStage===1)h='<div><b>Luyện tập</b></div><div>Chạy tới cổng bên phải làng để sang Map Khủng Long.</div><div>Thưởng: EXP, vàng, đồ.</div>';
     else h='<div><b>Luyện cấp</b></div><div>Hạ quái ở Map Khủng Long. Đã hạ: <b>'+kills+'</b> quái.</div><div>Ngọc Rồng: <b>'+balls+'/7</b></div>';
@@ -87,7 +88,7 @@ function tick(now){
     g('h2Lv').textContent=level;g('h2Av').style.setProperty('--p',Math.min(100,exp/need*100));
   }
   if(mapId!==lastMap){lastMap=mapId;g('h2MapName').textContent=MAPNAME[mapId]||mapId}
-  const qk=[tab,questStage,kills,totalKills,Q.classList.contains('open')].join('|');
+  const qk=[tab,questStage,kills,totalKills,Q.classList.contains('open'),window.questKey&&questKey()].join('|');
   if(qk!==qKey&&Q.classList.contains('open')){qKey=qk;renderQ()}
   if(combo&&now-comboT>2500){combo=0;comboEl.classList.remove('show')}
   drawMini();
