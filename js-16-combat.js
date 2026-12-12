@@ -49,7 +49,6 @@ window.autoStep=function(){
   const now=performance.now();
   if(hp<maxHp*.35&&now-lastPot>1500){lastPot=now;useQuick('hp')}
   if(mapId!=='dino'){stopAuto('Auto: hãy vào Map Khủng Long để có quái đánh.');return}
-  if(window.holdMode)document.getElementById('h2Hold').click();               // Auto cần di chuyển -> tắt "Đứng yên"
   let tg=null,best=1e9;for(const m of mobs){if(!aliveM(m)||m._skip>now)continue;const d=Math.abs(m.x-player.x);if(d<best){best=d;tg=m}}
   let drop=null,bd=1e9;for(const d of drops){if(d._skip)continue;const q=Math.abs(d.x-player.x);if(q<bd&&q<380){bd=q;drop=d}}
   // chỉ nhặt đồ khi đồ gần hơn quái (tránh chạy qua lại); quá 2,5 giây không nhặt được thì bỏ qua
@@ -69,4 +68,5 @@ window.autoStep=function(){
   else if(now-aimAt>7000){tg._skip=now+6000;aim=null}
   if((tg.T.elite||tg.T.boss)&&mana>maxMana*.5&&now-lastSkill>1800&&ad<600){lastSkill=now;player.dir=dx<0?-1:1;useSkill(ad>150?'kame':'dragon')}
 };
+setInterval(window.autoStep,50);   // trước đây thiếu dòng này nên Auto không bao giờ chạy
 })();
