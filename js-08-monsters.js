@@ -18,7 +18,7 @@ function hitMobs(range,dmg,pierce,vr,isSkill){
  if(mapId!=='dino')return;vr=vr||110;const pcy=-player.y+85,mul=1+atkBonus/100;
  let list=mobs.filter(m=>aliveM(m)&&(m.x-player.x)*player.dir>-40&&(m.x-player.x)*player.dir<range&&Math.abs(mobCY(m)-pcy)<vr+m.T.hh*.5);
  list.sort((a,b)=>Math.abs(a.x-player.x)-Math.abs(b.x-player.x));if(!pierce)list=list.slice(0,1);
- for(const m of list){let v=(dmg+(isSkill?kiAtk:0))*mul*(.9+Math.random()*.2);if(isSkill&&setTier>=2)v*=1.2;const crit=Math.random()*100<critRate;if(crit)v*=(150+critDmg)/100;damageMob(m,Math.round(v),crit)}
+ for(const m of list){let v=(dmg+(isSkill?kiAtk:0))*mul*(.9+Math.random()*.2);if(isSkill&&setTier>=2)v*=1.2;const crit=Math.random()*100<critRate+8;if(crit)v*=(150+critDmg)/100;damageMob(m,Math.round(v),crit)}
  if(list.length)noise(.08,.05,1800);
 }
 function damageMob(m,dm,crit){const T=m.T,kb=player.dir*(T.boss?1.5:T.elite?5:11),top=-(mobCY(m)+T.hh*.7);

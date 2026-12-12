@@ -41,7 +41,7 @@ function renderQ(){
 
 /* ---- Auto / Đứng yên ---- */
 window.autoMode=false;window.holdMode=false;
-g('h2Auto').addEventListener('click',e=>{autoMode=!autoMode;e.currentTarget.classList.toggle('on',autoMode);try{noteMsg(autoMode?'Auto: đã bật (tự đánh sẽ hoàn thiện ở Bước 2)':'Auto: đã tắt')}catch(_){}});
+g('h2Auto').addEventListener('click',e=>{autoMode=!autoMode;if(!autoMode){stickX=0;stickY=0}e.currentTarget.classList.toggle('on',autoMode);try{noteMsg(autoMode?'Auto: bật – tự đuổi và đánh quái gần nhất':'Auto: đã tắt')}catch(_){}});
 g('h2Hold').addEventListener('click',e=>{holdMode=!holdMode;e.currentTarget.classList.toggle('on',holdMode);g('stickArea').classList.toggle('locked',holdMode);if(holdMode){try{resetStick()}catch(_){}}});
 /* khi Đứng yên: chặn joystick (vẫn đấm/dùng chiêu được) */
 document.addEventListener('pointerdown',e=>{if(holdMode&&g('stickArea').contains(e.target)){e.stopPropagation();e.preventDefault()}},true);

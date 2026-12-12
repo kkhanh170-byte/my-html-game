@@ -2,13 +2,14 @@ let pPrev=null,pSpr=null,pKind='',pBlend=1;
 function frame(now){
   let dt=Math.min(2,(now-(lastFrame||now))/16.67)||1;lastFrame=now;t++;if(panelOpen)dt=0;DT=dt;
   if(pendingDeath){pendingDeath=false;hp=maxHp;mana=Math.max(mana,40);hurtT=0;enterMap('dino');questLine.textContent='💀 Bạn đã gục ngã! Quay lại đầu map với đầy HP.';dialogueTicks=240;}
+  if(window.autoStep)autoStep();
   let dx=stickX;
   let dy=stickY;
   // Vuốt joystick lên sâu để tự cất cánh; không cần nút Bay.
   if(!flyMode && player.ground && dy < -.72 && mana > 0){
     flyMode=true;player.ground=false;player.vy=-3.8;playSfx('fly');startFlightHum();
   }
-  let jump=false,crouch=false;
+  let jump=!!window.jumpReq,crouch=false;window.jumpReq=false;
   dx=Math.max(-1,Math.min(1,dx));if(!flyMode&&Math.abs(dx)>.12)dx=Math.sign(dx);let running=Math.abs(dx)>.12;
   let moveSpeed=6.2*(1+spdPct/100);
   if(!flyMode){mana=Math.min(maxMana,mana+(.13+kiRegen/60)*dt);}
@@ -16,7 +17,7 @@ function frame(now){
     if(mana>0){mana=Math.max(0,mana-.16*dt);player.ground=false;const tv=Math.abs(dy)>.15?dy*9.5:0;player.vy+=(tv-player.vy)*ease(.14,dt);}
     else {flyMode=false;stopFlightHum();player.vy=1.4;}
   }
-  {const tvx=dx*(flyMode?14.5*(1+spdPct/100):moveSpeed);const k=!player.ground&&!flyMode?.06:(flyMode?.07:(Math.abs(tvx)>Math.abs(player.vx)?.16:.22));player.vx+=(tvx-player.vx)*ease(k,dt);if(Math.abs(player.vx)<.03)player.vx=0;}
+  {const tvx=dx*(flyMode?14.5*(1+spdPct/100):moveSpeed);const k=!player.ground&&!flyMode?.09:(flyMode?.07:(Math.abs(tvx)>Math.abs(player.vx)?.15:.2));player.vx+=(tvx-player.vx)*ease(k,dt);if(Math.abs(player.vx)<.03)player.vx=0;}
   if(Math.abs(dx)>.12)player.dir=dx<0?-1:1;
   player.x=Math.max(35,Math.min(world-80,player.x+player.vx*dt));
   if(!flyMode){if(jump&&player.ground){player.vy=-10.5;player.ground=false;player.squash=-.7;playSfx('jump');}if(!player.ground)player.vy+=.48*dt;}
@@ -53,7 +54,7 @@ function frame(now){
   if(player.punch>0)spr=poseSpr[3];else if(flyMode)spr=poseSpr[2];else if(jumping)spr=walkSpr[6];
   else if(useCycle)spr=walkSpr[4+(Math.floor(animTime)%4)];else if(crouch)spr=walkSpr[3];else spr=walkSpr[0];
   {const kind=player.punch>0?'punch':flyMode?'fly':jumping?'jump':useCycle?'run':crouch?'crouch':'idle';if(kind!==pKind){if(pSpr&&pSpr!==spr){pPrev=pSpr;pBlend=0}pKind=kind}pSpr=spr;pBlend=Math.min(1,pBlend+dt/6);if(pBlend>=1)pPrev=null;}
-  const bob=flyMode?Math.sin(now/260)*5:0;
+  const bob=flyMode?Math.sin(now/260)*5:(moving&&player.ground?-Math.abs(Math.sin(animTime*Math.PI*.5))*3.2:0);
   let sx=player.x-cam,footY=430+player.y+bob;
   const lift=Math.min(1,-player.y/260);ctx.fillStyle=`rgba(50,35,15,${.3*(1-lift*.7)})`;ctx.beginPath();ctx.ellipse(sx,433,40*(1-lift*.5),8*(1-lift*.5),0,0,Math.PI*2);ctx.fill();
   if(runCycle&&Math.random()<.35*dt)makeDust(sx-player.dir*18,footY-5);
