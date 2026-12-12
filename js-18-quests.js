@@ -19,7 +19,7 @@ const itemName=k=>(typeof ITEMS!=='undefined'&&ITEMS[k])?ITEMS[k].n:'';
 const reward=x=>x.ex+' EXP, '+x.g+' vàng'+(itemName(x.it)?', '+itemName(x.it):'');
 window.questKey=()=>[S.i,S.on,S.c,level].join();
 window.questHTML=()=>{const x=q(),st=!S.on?'Gặp Quy Lão để nhận':done()?'✅ Xong! Về gặp Quy Lão':'Tiến độ '+S.c+'/'+x.n;
-  return '<div><b>'+x.t+'</b></div><div>Điều kiện: cấp '+x.lv+'+</div><div>Hạ '+x.n+' '+(NAME[x.k]||'quái')+' – '+x.where+'</div><div>Thưởng: '+reward(x)+'</div><div>'+st+'</div>'};
+  return '<div><b>'+x.t+'</b></div><div>Điều kiện: cấp '+x.lv+'+</div><div>Hạ '+x.n+' '+(NAME[x.k]||'quái')+' – '+x.where+'</div><div>Thưởng: '+reward(x)+'</div><div>'+st+'</div>'+(window.trainTip?'<div>💡 Luyện cấp: '+trainTip()+'</div>':'')};
 
 /* ---- hộp thoại ---- */
 const st=document.createElement('style');
