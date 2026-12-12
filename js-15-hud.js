@@ -12,7 +12,7 @@ const left=$(`<div id="h2L"><div class="h2top" id="h2Top"><div class="h2av" id="
 <div class="qt" id="h2Tabs"><button class="on" data-t="main">Main</button><button data-t="side">Side</button><button data-t="event">Event</button></div>
 <div class="qc" id="h2Qc"></div></div></div></div>`);
 const right=$(`<div id="h2R"><canvas id="h2Map" width="264" height="84"></canvas><div id="h2MapName">Làng Quy Lão</div>
-<div class="h2btns"><button id="h2Auto">⚔️ Auto</button><button id="h2Hold">🧍 Đứng yên</button></div></div>`);
+<div class="h2btns"><button id="h2Auto">⚔️ Auto</button></div></div>`);
 const comboEl=$(`<div id="h2Combo"><small>COMBO</small><b id="h2CN">0</b></div>`);
 stage.append(left,right,comboEl);
 const g=id=>document.getElementById(id);
@@ -42,7 +42,10 @@ function renderQ(){
 /* ---- Auto / Đứng yên ---- */
 window.autoMode=false;window.holdMode=false;
 g('h2Auto').addEventListener('click',e=>{autoMode=!autoMode;if(!autoMode){stickX=0;stickY=0}e.currentTarget.classList.toggle('on',autoMode);try{noteMsg(autoMode?'Auto: bật – tự đuổi và đánh quái gần nhất':'Auto: đã tắt')}catch(_){}});
-g('h2Hold').addEventListener('click',e=>{holdMode=!holdMode;e.currentTarget.classList.toggle('on',holdMode);g('stickArea').classList.toggle('locked',holdMode);if(holdMode){try{resetStick()}catch(_){}}});
+/* rada dò ngọc: nút tròn hình rada, đặt cạnh nút Auto ở góc trên */
+{const rb=g('radarBtn');rb.setAttribute('aria-label','Rada dò ngọc');
+rb.innerHTML='<svg viewBox="0 0 40 44" width="100%" height="100%" aria-hidden="true"><rect x="15" y="0" width="10" height="7" rx="2" fill="#cfd8dc" stroke="#455a64"/><circle cx="20" cy="25" r="18" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5"/><circle cx="20" cy="25" r="13.5" fill="#1f7a46" stroke="#0b3524" stroke-width="1.5"/><path d="M20 12v26M7 25h26M13.5 14v22M26.5 14v22M9 18.5h22M9 31.5h22" stroke="#8dffb4" stroke-opacity=".35" stroke-width=".8"/><path d="M20 21l3.5 6h-7z" fill="#ff5a3a"/><circle cx="27" cy="19" r="2.2" fill="#ffe135"/><circle cx="13" cy="30" r="2.2" fill="#ffe135"/></svg>';
+document.querySelector('.h2btns').appendChild(rb);}
 /* khi Đứng yên: chặn joystick (vẫn đấm/dùng chiêu được) */
 document.addEventListener('pointerdown',e=>{if(holdMode&&g('stickArea').contains(e.target)){e.stopPropagation();e.preventDefault()}},true);
 

@@ -41,21 +41,32 @@ drawFloats=function(dt){
 /* ---- AUTO: tự đuổi quái gần nhất, đánh, dùng chiêu với tinh anh/boss, uống máu khi yếu, nhặt đồ ---- */
 let lastAtk=0,lastSkill=0,lastPot=0;
 function stopAuto(msg){window.autoMode=false;const b=document.getElementById('h2Auto');if(b)b.classList.remove('on');stickX=0;stickY=0;noteMsg(msg)}
-function walk(x,stop){const d=x-player.x;stickY=flyMode?.9:0;stickX=(!window.holdMode&&Math.abs(d)>stop)?Math.sign(d):0}
+function walk(x,stop){const d=x-player.x;stickY=flyMode?.9:0;stickX=Math.abs(d)>stop?Math.sign(d):0}
+let aim=null,aimAt=0,aimHp=0;
 window.autoStep=function(){
   if(!window.autoMode||panelOpen||fadeDir||pendingDeath)return;
   if(typeof stickPointer!=='undefined'&&stickPointer!==null)return;          // đang tự kéo cần -> ưu tiên người chơi
   const now=performance.now();
   if(hp<maxHp*.35&&now-lastPot>1500){lastPot=now;useQuick('hp')}
   if(mapId!=='dino'){stopAuto('Auto: hãy vào Map Khủng Long để có quái đánh.');return}
-  let tg=null,best=1e9;for(const m of mobs){if(!aliveM(m))continue;const d=Math.abs(m.x-player.x);if(d<best){best=d;tg=m}}
-  let drop=null,bd=1e9;for(const d of drops){const q=Math.abs(d.x-player.x);if(q<bd&&q<380){bd=q;drop=d}}
-  if(!tg){if(drop){walk(drop.x,24);return}stopAuto('Auto: đã hạ hết quái 🏆');return}
-  if(drop&&best>260){walk(drop.x,24);return}                                   // nhặt đồ rơi trước khi đi tiếp
-  const dx=tg.x-player.x,ad=Math.abs(dx);
+  if(window.holdMode)document.getElementById('h2Hold').click();               // Auto cần di chuyển -> tắt "Đứng yên"
+  let tg=null,best=1e9;for(const m of mobs){if(!aliveM(m)||m._skip>now)continue;const d=Math.abs(m.x-player.x);if(d<best){best=d;tg=m}}
+  let drop=null,bd=1e9;for(const d of drops){if(d._skip)continue;const q=Math.abs(d.x-player.x);if(q<bd&&q<380){bd=q;drop=d}}
+  // chỉ nhặt đồ khi đồ gần hơn quái (tránh chạy qua lại); quá 2,5 giây không nhặt được thì bỏ qua
+  if(drop&&(!tg||bd<best)){if(!drop._t)drop._t=now;if(now-drop._t>2500)drop._skip=true;walk(drop.x,8);return}
+  if(!tg){if(mobs.some(aliveM)){stickX=0;return}stopAuto('Auto: đã hạ hết quái 🏆');return}
+  const dx=tg.x-player.x,ad=Math.abs(dx),diff=(tg.alt||0)+player.y;            // diff > 0: quái cao hơn mình
   if(ad<260)player.dir=dx<0?-1:1;
-  walk(tg.x,ad>105?96:1e9);                                                    // áp sát ~95px rồi đứng đánh
-  if(ad<=118&&now-lastAtk>240){lastAtk=now;triggerPunch()}
+  walk(tg.x,96);
+  if(ad<=170){
+    if(flyMode)stickY=diff>30?-.9:diff<-30?.9:0;                               // bay ngang tầm quái
+    else if(diff>100&&mana>15)stickY=-1;                                       // quái quá cao -> cất cánh
+    else if(diff>55&&player.ground)window.jumpReq=true;                        // cao vừa -> nhảy
+  }
+  if(ad<=118&&Math.abs(diff)<=80&&now-lastAtk>240){lastAtk=now;triggerPunch()}
+  // 7 giây không làm quái mất máu -> đổi mục tiêu
+  if(tg!==aim||tg.hp<aimHp||ad>170){aim=tg;aimAt=now;aimHp=tg.hp}
+  else if(now-aimAt>7000){tg._skip=now+6000;aim=null}
   if((tg.T.elite||tg.T.boss)&&mana>maxMana*.5&&now-lastSkill>1800&&ad<600){lastSkill=now;player.dir=dx<0?-1:1;useSkill(ad>150?'kame':'dragon')}
 };
 })();

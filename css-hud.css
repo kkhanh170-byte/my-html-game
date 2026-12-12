@@ -63,3 +63,9 @@
 #skillDragon{right:88px;bottom:104px}
 .skill-grid .skill-btn.kienzan{right:43px;bottom:127px}
 .skill-grid .skill-btn.jump{right:-4px;bottom:124px}
+
+/* nút rada ở góc trên */
+.h2btns{align-items:center}
+.h2btns #radarBtn{width:40px;height:44px;padding:0;border:0;background:none;box-shadow:none;border-radius:50%;filter:drop-shadow(0 2px 2px #0008)}
+.h2btns #radarBtn.active{background:none;box-shadow:none;filter:drop-shadow(0 0 6px #ffe135) brightness(1.15)}
+@media(max-width:600px){.h2btns #radarBtn{width:32px;height:36px;padding:0}}
