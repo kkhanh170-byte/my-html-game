@@ -2,7 +2,7 @@
 const PL=[{n:'Địa Cầu',lv:'1–15',d:'Khủng long, tinh anh, boss khu vực',c:'#3c9be0,#58b957'},
 {n:'Thủy Lam',lv:'15–35',d:'Sứa Đèn, Cua Pha Lê, boss Hải Long Vương',c:'#a8f0cf,#14807c'},
 {n:'Hỏa Nham',lv:'35–60',d:'Bọ Dung Nham, Người Đá, boss Phượng Hoàng Tro',c:'#c2371f,#2b0b12'}];
-let planet=0,cut=null,armed=true,orbs=[];
+let planet=0,cut=null,armed=true,orbs=[];window.getPlanet=()=>planet;const NEED=[1,15,35];
 try{orbs=JSON.parse(localStorage.getItem('orbs7')||'[]')}catch(e){}
 let g;
 const P=(pts,fill,line='#1b1224')=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fillStyle=fill;g.fill();if(line){g.strokeStyle=line;g.lineWidth=3;g.lineJoin='round';g.stroke()}};
@@ -100,10 +100,10 @@ const em=enterMap;enterMap=to=>{if(to!=='dino')planet=0;const from=mapId;em(to);
 const ui=document.createElement('div');ui.style.cssText='position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;background:#050a18cc;color:#fff;font-family:sans-serif;touch-action:none';document.body.appendChild(ui);
 const close=()=>{ui.style.display='none';panelOpen=false};
 function open(){if(cut||panelOpen)return;resetStick();panelOpen=true;armed=false;ui.style.display='flex';
- ui.innerHTML='<div style="width:min(440px,92vw);max-height:92vh;overflow:auto"><h3 style="text-align:center">CHỌN HÀNH TINH DU HÀNH</h3>'+'<div style="display:flex;gap:8px">'+PL.map((p,i)=>`<button data-p="${i}" ${i===planet?'disabled':''} style="flex:1;min-width:0;padding:8px 4px;border-radius:12px;border:2px solid #6cc7ff;background:#14233f;color:#fff;opacity:${i===planet?.5:1}"><i style="display:block;width:48px;height:48px;margin:auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,${p.c})"></i><b style="display:block;font-size:13px">${p.n}</b><small>Cấp ${p.lv}</small></button>`).join('')+'</div>'+`<p style="text-align:center">Tinh Thạch: ${orbs.length}/7</p>${orbs.length>=7?'<button id="wish">Triệu hồi Thần Kình Tinh Tú</button> ':''}<button id="x">Đóng</button></div>`}
+ ui.innerHTML='<div style="width:min(440px,92vw);max-height:92vh;overflow:auto"><h3 style="text-align:center">CHỌN HÀNH TINH DU HÀNH</h3>'+'<div style="display:flex;gap:8px">'+PL.map((p,i)=>`<button data-p="${i}" ${i===planet?'disabled':''} style="flex:1;min-width:0;padding:8px 4px;border-radius:12px;border:2px solid #6cc7ff;background:#14233f;color:#fff;opacity:${i===planet?.5:1}"><i style="display:block;width:48px;height:48px;margin:auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,${p.c})"></i><b style="display:block;font-size:13px">${p.n}</b><small style="color:${level<NEED[i]?'#ff8a8a':'inherit'}">${level<NEED[i]?'🔒 ':''}Cấp ${p.lv}</small></button>`).join('')+'</div>'+`<p style="text-align:center">Tinh Thạch: ${orbs.length}/7</p>${orbs.length>=7?'<button id="wish">Triệu hồi Thần Kình Tinh Tú</button> ':''}<button id="x">Đóng</button></div>`}
 ui.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='x')return close();
  if(b.id==='wish'){orbs=[];try{localStorage.removeItem('orbs7')}catch(e){}gold+=100000;hp=maxHp;mana=maxMana;saveGame();close();noteMsg('🐋 Thần Kình Tinh Tú ban 100.000 vàng!');return}
- if(b.dataset.p){cut={to:+b.dataset.p,from:planet,fm:mapId,start:performance.now(),done:false};ui.innerHTML='';ui.style.background='transparent'}};
+ if(b.dataset.p){if(level<NEED[+b.dataset.p]){b.querySelector('small').textContent='🔒 Cần cấp '+NEED[+b.dataset.p];return}cut={to:+b.dataset.p,from:planet,fm:mapId,start:performance.now(),done:false};ui.innerHTML='';ui.style.background='transparent'}};
 c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)*960/r.width+cam,n=NX();if(mapId==='village'){if(Math.abs(x-SG)<90&&Math.abs(player.x-SG)<170)sw('station');return}if(Math.abs(x-n)<45&&(e.clientY-r.top)*540/r.height>260)open()});
 
 function drawCut(now){const s=(now-cut.start)/1000;g=ctx;
