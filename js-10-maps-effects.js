@@ -137,10 +137,8 @@ function drawSetAura(cx,cy){const col={2:'80,255,120',3:'190,100,255',4:'255,210
 function drawKameHouse(){
   const sx=npcX-cam;
   if(sx<-220||sx>1180)return;
-  // beach, sea and tropical palms at the far end of the road
+  // beach and tropical palms at the far end of the road
   ctx.fillStyle='#f0d49b';ctx.fillRect(sx-270,390,620,150);
-  ctx.fillStyle='#36b7c5';ctx.fillRect(sx+180,350,600,190);
-  for(let i=0;i<8;i++){ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx+190+i*70,400+(i%3)*22);ctx.quadraticCurveTo(sx+220+i*70,390+(i%3)*22,sx+250+i*70,400+(i%3)*22);ctx.stroke()}
   // Kame House
   ctx.fillStyle='#f4b5c5';ctx.fillRect(sx-190,260,190,135);
   ctx.fillStyle='#bd5c56';ctx.beginPath();ctx.moveTo(sx-210,265);ctx.lineTo(sx-95,190);ctx.lineTo(sx+20,265);ctx.closePath();ctx.fill();

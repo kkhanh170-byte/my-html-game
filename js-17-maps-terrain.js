@@ -47,15 +47,18 @@ const PCELL=[[0,0,166,124,18],[166,0,268,140,18],[435,0,447,146,20],[0,146,164,1
 const PROW={village:0,earth:0,z1:0,z2:1,p1:1,p2:2};        // 0 = đất cỏ, 1 = đá lam, 2 = dung nham
 function drawPlats(key){
   const L=PLATS[key],th=THEME[key];if(!L)return;
-  const ready=PLAT_IMG.complete&&PLAT_IMG.naturalWidth>0;
   for(const p of L){
-    const x=p.x-cam;if(x>1000||x+p.w<-60)continue;const top=430-p.h;
-    if(!ready){rounded(x,top,p.w,20,6,th[0]);rounded(x,top,p.w,8,4,th[2]);continue}
-    const col=p.w<175?0:p.w<235?1:2,cell=PCELL[PROW[key]*3+col];
-    const dw=p.w*1.08+10,sx=dw/cell[2];
-    const sy=Math.max(sx*.55,Math.min(sx,(p.h+22)/(cell[3]-cell[4])));   // bục thấp thì ép bớt chiều cao để không lún xuống đất
-    // mặt cỏ (cell[4] + 4px) nằm đúng tại y = 430 - h, là chỗ chân nhân vật/quái chạm
-    ctx.drawImage(PLAT_IMG,cell[0],cell[1],cell[2],cell[3],x-(dw-p.w)/2,top-(cell[4]+4)*sy,dw,cell[3]*sy);
+    const x=p.x-cam;if(x>1000||x+p.w<-40)continue;
+    const top=430-p.h,w=p.w;
+    // thân vách đá, chân chạm đất
+    ctx.fillStyle=th[0];ctx.beginPath();ctx.moveTo(x-6,top+6);ctx.lineTo(x+w+6,top+6);ctx.lineTo(x+w-2,top+p.h*.55);ctx.lineTo(x+w+10,436);ctx.lineTo(x-10,436);ctx.lineTo(x+2,top+p.h*.5);ctx.closePath();ctx.fill();
+    // các khối đá xếp lớp
+    for(let row=0,y=top+22;y<428;y+=20,row++)for(let i=8+(row%2)*18;i<w-24;i+=40){
+      rounded(x+i,y,32,13,6,th[1]);rounded(x+i+3,y+1,22,4,2,'rgba(255,255,255,.22)')}
+    // mặt cỏ và rễ rủ
+    rounded(x-9,top-4,w+18,15,7,th[2]);ctx.fillStyle=th[2];
+    for(let i=4;i<w;i+=22){ctx.beginPath();ctx.moveTo(x+i-7,top+9);ctx.lineTo(x+i,top+16+(i%3)*4);ctx.lineTo(x+i+7,top+9);ctx.fill()}
+    rounded(x-5,top-2,w+10,4,2,'rgba(255,255,255,.3)');
   }
 }
 /* độ cao nền dưới chân quái mặt đất (quái đi lên bục thấp như bậc thang) */

@@ -44,3 +44,22 @@
 #h2Combo b{font-size:24px}#h2Combo small{font-size:8px}}
 .h2bar.xp span{display:none}
 .skill-btn.jump{background:linear-gradient(145deg,#3f9b6e,#16503a)}
+
+/* ===== Cần rada + nút chiêu vòng cung ===== */
+.stick-area{position:relative}
+.stick-area:before{content:'';position:absolute;top:-10px;left:50%;width:30px;height:18px;margin-left:-15px;border-radius:5px;background:repeating-linear-gradient(90deg,#eef 0 3px,#78858c 3px 6px)}
+.stick-area .stick{border:10px solid #b9c4c8;background:radial-gradient(circle,transparent 0 30%,#d8e85a 31% 33%,transparent 34% 62%,#7dffa055 63% 64%,transparent 65%),repeating-linear-gradient(0deg,transparent 0 15px,#7dffa022 15px 16px),repeating-linear-gradient(90deg,transparent 0 15px,#7dffa022 15px 16px),radial-gradient(circle,#2c8a55,#0b3524 75%);box-shadow:inset 0 0 12px #000a,0 0 0 2px #5d6a70,0 6px 8px #0008}
+.stick-area .knob{background:radial-gradient(circle at 35% 30%,#fff,#9aa8ae 70%);border-color:#657278}
+.skill-panel{min-width:178px}
+.skill-panel .skill-grid{display:block;position:relative;width:100%;max-width:240px;height:236px}
+.skill-grid>span{display:none}
+.skill-grid .skill-btn{position:absolute;width:48px;height:48px;padding:0;border-radius:50%;box-shadow:0 0 9px #fff5,inset 0 -5px 8px #0006}
+.skill-grid .skill-btn small{font-size:8px;text-shadow:0 1px 2px #000}
+.skill-grid .skill-btn.quick{top:0;width:23%;border-radius:12px;height:52px}
+#quickMeat{left:0}#quickBean{left:25.6%}#quickMp{left:51.3%}#quickHp{left:77%}
+.skill-grid .punch-button{position:absolute;right:0;bottom:4px;width:90px;height:90px;font-size:40px;box-shadow:0 0 0 4px #ff8a1f66,0 0 20px #ff6a00}
+#skillKame{right:124px;bottom:8px}
+#skillGenki{right:117px;bottom:60px}
+#skillDragon{right:88px;bottom:104px}
+.skill-grid .skill-btn.kienzan{right:43px;bottom:127px}
+.skill-grid .skill-btn.jump{right:-4px;bottom:124px}
