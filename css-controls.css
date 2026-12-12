@@ -1,0 +1,69 @@
+/* ===== GIAO DIỆN ĐIỀU KHIỂN MỚI: hàng vật phẩm nhanh, joystick kiểu Rada Ngọc Rồng, cụm kỹ năng xếp cung ===== */
+
+/* ---- 1) Hàng vật phẩm hồi phục nhanh (ngay dưới dải 7 viên ngọc) ---- */
+.hud .quickbar{grid-column:1/-1;display:flex;justify-content:center;gap:8px;padding:2px 0 4px}
+.quickbar .skill-btn{width:60px;height:54px;border-radius:14px;flex:0 0 auto}
+.quickbar .skill-btn.quick .qi{height:26px}.quickbar .skill-btn.quick .qi img{height:24px}
+
+/* ---- 2) Joystick = màn hình Máy Dò Ngọc Rồng ---- */
+.controls{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:6px 4px}
+.controls .move-panel{flex:0 0 auto}
+.controls .stick-area{position:relative;width:170px;height:170px;flex:0 0 170px}
+.controls .stick-area:before{content:'';position:absolute;top:-3px;left:50%;width:26px;height:12px;transform:translateX(-50%);border-radius:4px 4px 0 0;background:linear-gradient(#f1f4f6,#7d8791);box-shadow:0 -1px 0 #fff8 inset,0 2px 0 #3a444c}
+.controls .stick{width:158px;height:158px;border-radius:50%;border:9px solid transparent;
+  background:
+   repeating-radial-gradient(circle at 50% 50%,transparent 0 20px,rgba(130,255,210,.20) 20px 21.5px) padding-box,
+   radial-gradient(circle at 50% 50%,#13866f 0%,#0b5252 55%,#072c34 100%) padding-box,
+   linear-gradient(150deg,#f6f8fa 0%,#aab4bd 28%,#5d6872 52%,#e2e8ec 78%,#8b959e 100%) border-box;
+  box-shadow:0 6px 0 #0a161c,0 0 18px rgba(70,240,190,.22),inset 0 0 24px rgba(0,0,0,.6)}
+.controls .stick:before,.controls .stick:after{background:rgba(150,255,215,.28)}
+.controls .stick:before{width:1.5px}.controls .stick:after{height:1.5px}
+.controls .stick .ar{position:absolute;width:0;height:0;border:6px solid transparent;pointer-events:none;filter:drop-shadow(0 0 4px #b6ff5a)}
+.controls .stick .ar.u{left:50%;top:6px;margin-left:-6px;border-bottom:9px solid #c4ff6a;border-top:0}
+.controls .stick .ar.d{left:50%;bottom:6px;margin-left:-6px;border-top:9px solid #c4ff6a;border-bottom:0}
+.controls .stick .ar.l{top:50%;left:6px;margin-top:-6px;border-right:9px solid #c4ff6a;border-left:0}
+.controls .stick .ar.r{top:50%;right:6px;margin-top:-6px;border-left:9px solid #c4ff6a;border-right:0}
+.controls .knob{width:50px;height:50px;border:3px solid #dcffea;
+  background:radial-gradient(circle at 35% 28%,#f0fff4,#45d980 52%,#147844);
+  box-shadow:0 0 12px 4px rgba(90,255,150,.7),0 0 26px 8px rgba(60,220,120,.32),inset 0 -3px 6px rgba(0,60,20,.5);
+  transition:background .2s,box-shadow .2s,border-color .2s}
+.controls .stick-area:not(.dragging) .knob{transition:left .15s ease-out,top .15s ease-out,background .2s,box-shadow .2s}
+.controls .stick.fly .knob{border-color:#fff1c4;
+  background:radial-gradient(circle at 35% 28%,#fff8dc,#ffb02e 52%,#c25a08);
+  box-shadow:0 0 12px 4px rgba(255,170,40,.8),0 0 28px 9px rgba(255,130,20,.4),inset 0 -3px 6px rgba(90,30,0,.5)}
+.controls .stick.fly{box-shadow:0 6px 0 #0a161c,0 0 22px rgba(255,170,60,.35),inset 0 0 24px rgba(0,0,0,.6)}
+
+/* ---- 3) Cụm kỹ năng xếp cung quanh nút Đấm ---- */
+.controls .skill-panel{flex:0 0 auto;min-width:0;display:block}
+.arc{position:relative;width:196px;height:188px}
+.arc button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.arc .punch-button{position:absolute;left:100px;top:90px;width:80px;height:80px;border-radius:50%;border:4px solid #ffe08a;padding:0;
+  background:radial-gradient(circle at 35% 25%,#ffc765,#ff7a1c 55%,#c63a12);
+  box-shadow:0 0 0 3px #ff8a1f66,0 0 22px 6px rgba(255,120,20,.55),0 5px 0 #7a2a0c;font-size:32px}
+.arc .punch-button small{font-size:11px;line-height:12px;margin-top:-2px;text-shadow:0 1px 2px #000a}
+.arc .sbtn{position:absolute;width:54px;height:54px;border-radius:50%;padding:0;color:#fff;
+  border:3px solid var(--c);
+  background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--c) 55%,#fff 0%) -40%,#16222c 70%);
+  box-shadow:0 0 10px 1px color-mix(in srgb,var(--c) 70%,transparent),0 4px 0 #0a1218;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:5px;overflow:hidden;font-family:inherit}
+.arc .sbtn svg{width:25px;height:25px;margin-top:0;filter:drop-shadow(0 0 3px var(--c))}
+.arc .sbtn small{font-size:7.5px;line-height:10px;font-weight:800;white-space:nowrap;letter-spacing:-.2px;margin-top:1px;text-shadow:0 1px 2px #000}
+.arc .sbtn:active,.arc .punch-button:active{transform:scale(.93)}
+.arc .sbtn.kienzan{--c:#a66bff}.arc .sbtn.kame{--c:#38a8ff}.arc .sbtn.genki{--c:#ffd23a}.arc .sbtn.dragon{--c:#4fd05a}.arc .sbtn.jump{--c:#35e0c8}
+.arc .sbtn.dim{filter:saturate(.45) brightness(.75)}
+/* lớp phủ hồi chiêu quét vòng tròn + số giây */
+.arc .sbtn .cd{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(rgba(4,8,16,.74) var(--cd,0deg),transparent 0)}
+.arc .sbtn .cdn{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:21px;color:#fff;pointer-events:none;text-shadow:0 0 4px #000,0 2px 0 #000}
+.arc .sbtn.cooling .cdn{display:flex}
+.arc .sbtn.kienzan{left:12.5px;top:129.9px}
+.arc .sbtn.kame{left:12.5px;top:76.1px}
+.arc .sbtn.genki{left:39.5px;top:29.5px}
+.arc .sbtn.dragon{left:86.1px;top:2.5px}
+.arc .sbtn.jump{left:139.9px;top:2.5px}
+
+.controls .extra-actions{flex:1 0 100%;justify-content:center;margin-top:2px}
+@media(max-width:420px){
+  .controls .stick-area{width:150px;height:150px;flex-basis:150px}.controls .stick{width:140px;height:140px}.controls .knob{width:46px;height:46px}
+  .arc{zoom:.92}
+}
+@media(max-width:370px){.controls .stick-area{width:134px;height:134px;flex-basis:134px}.controls .stick{width:126px;height:126px}.arc{zoom:.84}}

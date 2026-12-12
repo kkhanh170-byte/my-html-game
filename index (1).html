@@ -1,0 +1,64 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Phiêu lưu làng quê - Bản thử 18</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css-base.css">
+<link rel="stylesheet" href="css-theme.css">
+<link rel="stylesheet" href="css-bean-tree.css">
+<link rel="stylesheet" href="css-dragon-balls.css">
+<link rel="stylesheet" href="css-hud.css">
+<link rel="stylesheet" href="css-controls.css">
+</head><body><div class="wrap"><div class="top"><b>🌾 PHIÊU LƯU LÀNG QUÊ – BẢN THỬ</b><span id="status">Đang đứng yên</span></div><div class="stage"><canvas id="game" width="960" height="540"></canvas><div class="badge" id="badge" role="button" aria-label="Thông tin nhân vật"><div class="ring" id="bRing"><div class="ringin"><small>CẤP</small><b id="bLv">1</b></div></div><div class="bcap"><div class="t" id="bMap">Hành trình khám phá</div><div class="s" id="bSub">EXP 0/60 · 🪙 0</div><div class="hint">Chạm để xem thông tin &amp; túi đồ</div></div></div><div class="corner"><button id="soundToggle" class="icon-btn" aria-label="Tắt âm thanh">🔊</button></div></div>
+<div class="hud" id="hud">
+
+
+
+  <div id="ballBar"></div><div class="quickbar" id="quickBar">
+<button class="skill-btn quick meat" id="quickMeat"><i class="qi"></i><small>Thịt</small><b class="qc">0</b></button>
+<button class="skill-btn quick bean" id="quickBean"><i class="qi"></i><small>Đậu thần</small><b class="qc">0</b></button>
+<button class="skill-btn quick mp" id="quickMp"><i class="qi"></i><small>Mana</small><b class="qc">0</b></button>
+<button class="skill-btn quick hp" id="quickHp"><i class="qi"></i><small>Máu</small><b class="qc">0</b></button>
+</div><div id="questLine">📜 Nhiệm vụ: Tìm và nói chuyện với Quy Lão</div>
+</div><div class="help">Kéo vòng tròn lên cao để cất cánh; khi đang bay, kéo lên để lên cao, kéo xuống để hạ xuống. Chạm đất sẽ tự chuyển về chạy.</div><div class="controls">
+<div class="move-panel">
+<div class="stick-area" id="stickArea"><div class="stick" id="stick"><i class="ar u"></i><i class="ar d"></i><i class="ar l"></i><i class="ar r"></i><div class="knob" id="knob"></div></div></div>
+</div>
+<div class="skill-panel">
+<div class="arc" id="skillArc">
+<button class="punch-button" data-k="ShiftLeft">👊<small>ĐẤM</small></button>
+<button class="sbtn kienzan" id="skillKienzan"><svg viewBox="0 0 32 32"><defs><radialGradient id="gk"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#d2b8ff"/><stop offset="1" stop-color="#7a4cff"/></radialGradient></defs><ellipse cx="16" cy="16" rx="14" ry="6" fill="url(#gk)" stroke="#fff" stroke-width="1.4" transform="rotate(-28 16 16)"/><ellipse cx="16" cy="16" rx="14" ry="6" fill="none" stroke="#e8dcff" stroke-width="1.2" transform="rotate(32 16 16)" opacity=".85"/><circle cx="16" cy="16" r="2.6" fill="#fff"/></svg><small>Kienzan</small><span class="cd"></span><i class="cdn"></i></button>
+<button class="sbtn kame" id="skillKame"><svg viewBox="0 0 32 32"><defs><linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#1f7bff"/><stop offset=".6" stop-color="#6fd6ff"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><path d="M2 13 L21 8 L30 16 L21 24 L2 19Z" fill="url(#gb)"/><path d="M4 16 H27" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="5" cy="16" r="4" fill="#bfeaff"/></svg><small>Kame</small><span class="cd"></span><i class="cdn"></i></button>
+<button class="sbtn genki" id="skillGenki"><svg viewBox="0 0 32 32"><defs><radialGradient id="gg" cx=".4" cy=".35"><stop offset="0" stop-color="#fffbe0"/><stop offset=".55" stop-color="#ffd23a"/><stop offset="1" stop-color="#ff8a1f"/></radialGradient></defs><g stroke="#ffe27a" stroke-width="2" stroke-linecap="round"><path d="M16 1v5M16 26v5M1 16h5M26 16h5M5 5l3 3M24 24l3 3M27 5l-3 3M8 24l-3 3"/></g><circle cx="16" cy="16" r="8.5" fill="url(#gg)"/></svg><small>Genki</small><span class="cd"></span><i class="cdn"></i></button>
+<button class="sbtn dragon" id="skillDragon"><svg viewBox="0 0 32 32"><path d="M26 8C20 1 7 4 6 14c-1 8 8 12 13 8 4-3 2-9-3-9-3 0-4 3-2 4" fill="none" stroke="#7dff8a" stroke-width="3.4" stroke-linecap="round"/><path d="M24 4l6 2-4 4z" fill="#d6ffd9"/><circle cx="27" cy="7" r="1.3" fill="#1c5a2c"/></svg><small>Long Quyền</small><span class="cd"></span><i class="cdn"></i></button>
+<button class="sbtn jump" id="jumpBtn"><svg viewBox="0 0 32 32"><path d="M16 2L27 15H19V25H13V15H5Z" fill="#c9ffee" stroke="#35e0c8" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 29h12M12 26.5h8" stroke="#35e0c8" stroke-width="2" stroke-linecap="round"/></svg><small>Nhảy/Bay</small></button>
+</div>
+</div>
+<div class="extra-actions"><button id="radarBtn">📡 Rada dò ngọc</button><button id="ssBtn" hidden>⚡ Super Saiyan</button><button id="callShenron" hidden>🐉 GỌI RỒNG THẦN</button></div>
+</div><div class="note">Vuốt vòng tròn lên để bay. Bay nhanh hơn chạy nhưng tiêu hao mana; hết mana nhân vật tự hạ xuống. Chạm đất sẽ tự chạy và mana hồi lại. Có thể đấm và dùng chiêu khi đang bay.</div></div><div class="panel" id="panel" hidden><div class="pcard"><button class="pclose" id="pClose" aria-label="Đóng">✕</button>
+<div class="phead"><div class="ring" id="pRing"><div class="ringin"><small>CẤP</small><b id="pLv">1</b></div></div><div class="pinfo"><div class="n">Chiến binh</div><div class="m">EXP <span id="pExp">0 / 60</span></div><div class="g">🪙 <span id="pGold">0</span> vàng</div></div></div>
+<div class="ptabs"><button data-tab="info" class="on">Thông tin</button><button data-tab="bag">Túi đồ</button><button data-tab="equip">Trang bị</button></div>
+<div class="pbody" id="pBody"></div></div></div>
+<!-- 1) Dữ liệu ảnh (nặng, hiếm khi sửa) -->
+<script src="data-sprites-player.js"></script>
+<script src="data-sprites-monsters.js"></script>
+<script src="data-npc.js"></script>
+<script src="data-atlas-tree.js"></script>
+<script src="data-atlas-dragon.js"></script>
+<script src="data-platforms.js"></script>
+<!-- 2) Code game, chạy theo thứ tự -->
+<script src="js-01-core.js"></script>
+<script src="js-02-audio.js"></script>
+<script src="js-03-input.js"></script>
+<script src="js-04-world-draw.js"></script>
+<script src="js-05-state.js"></script>
+<script src="js-06-player-bag.js"></script>
+<script src="js-07-fx-drops.js"></script>
+<script src="js-08-monsters.js"></script>
+<script src="js-09-npc-skills.js"></script>
+<script src="js-10-maps-effects.js"></script>
+<script src="js-11-game-loop.js"></script>
+<script src="js-12-planets.js"></script>
+<script src="js-13-bean-tree.js"></script>
+<script src="js-14-dragon-balls.js"></script>
+<script src="js-15-hud.js"></script>
+<script src="js-16-combat.js"></script>
+<script src="js-17-maps-terrain.js"></script>
+<script src="js-18-controls-ui.js"></script>
+</body></html>
