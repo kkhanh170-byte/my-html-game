@@ -38,13 +38,10 @@ function frame(now){
   const nearRoshi=mapId==='village'&&Math.abs(player.x-npcX)<190&&player.ground;
   if(dialogueTicks>0){}else if(mapId==='dino'){const el=mobs.some(m=>m.T.elite&&!m.T.boss&&aliveM(m)),bs=mobs.some(m=>m.T.boss&&aliveM(m));questLine.textContent=`🦖 Map Khủng Long · Đã hạ ${kills} quái`+(el?' · Tinh anh đang chờ — một con trên không, một con ở cuối đường!':(bs?' · 💀 Boss Nappa đang chờ ở cuối đường!':' · Đã hạ cả Tinh anh lẫn Boss! 🏆'));}
   else if(questStage===0)questLine.textContent=nearRoshi?'📜 Quy Lão ở ngay trước mặt! Chạm vào ông để nói chuyện.':'📜 Nhiệm vụ: Tìm căn nhà Kame và gặp Quy Lão';
-  else if(questStage===1)questLine.textContent='📜 Nhiệm vụ: Chạy đến điểm luyện tập bên bờ biển';
+  else if(questStage===1)questLine.textContent='📜 Nhiệm vụ: Sang Map Khủng Long luyện cấp';
   else questLine.textContent='🏆 Đã hoàn thành nhiệm vụ luyện tập đầu tiên!';
 
   // Training marker and quest completion
-  const markerX=mapId==='village'?trainingX-cam:-999;
-  if(markerX>-20&&markerX<980){ctx.fillStyle='#80512f';ctx.fillRect(markerX,355,7,76);rounded(markerX-45,337,105,28,5,'#e3b95c');ctx.fillStyle='#3a3020';ctx.font='bold 13px sans-serif';ctx.fillText('BÃI TẬP',markerX-37,356);}
-  if(mapId==='village'&&questStage===1&&Math.abs(player.x-trainingX)<95&&player.ground){questStage=2;mana=Math.min(maxMana,mana+25);say('Khá lắm! Đây là phần thưởng cho buổi luyện tập đầu tiên.',400);}
 
   if(mapId==='dino'){updateDrawMobs(dt);drawDrops(dt);}
   if(hurtT>0)hurtT-=dt;else hp=Math.min(maxHp,hp+.015*dt);

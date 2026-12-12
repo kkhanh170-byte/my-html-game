@@ -35,7 +35,7 @@ function drawSkillEffect(){
 
 function say(text,ticks){talk={text,age:0,life:ticks};}
 function talkToRoshi(){
-  if(questStage===0){questStage=1;say('Cháu muốn mạnh hơn? Hãy chạy đến bãi tập bên bờ biển nhé!',420);}
+  if(questStage===0){questStage=2;say('Cháu muốn mạnh hơn? Hãy sang Map Khủng Long ở cuối làng để luyện cấp nhé!',420);}
   else if(questStage===1)say('Cứ luyện tập đều đặn. Đừng quên giữ mana khi bay!',360);
   else say('Tốt lắm! Cháu đã hoàn thành bài luyện tập đầu tiên.',320);
   tone(520,.08,'sine',.05,120);

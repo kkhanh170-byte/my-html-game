@@ -41,18 +41,39 @@ window.groundAt=function(x,y,vy,grounded){
   }
   return best;
 };
+/* sprite bục: PLAT_SHEET (data-platforms.js). Mỗi ô: [x,y,w,h,dòng mặt cỏ]; hàng = loại đất, cột = ngắn/vừa/dài */
+const PLAT_IMG=new Image();PLAT_IMG.src=PLAT_SHEET;
+const PCELL=[[0,0,166,124,18],[166,0,268,140,18],[435,0,447,146,20],[0,146,164,116,14],[166,146,269,131,17],[435,146,443,140,20],[0,286,158,112,9],[166,286,262,135,16],[435,286,434,140,19]];
+const PROW={village:0,earth:0,z1:0,z2:1,p1:1,p2:2};        // 0 = đất cỏ, 1 = đá lam, 2 = dung nham
 function drawPlats(key){
   const L=PLATS[key],th=THEME[key];if(!L)return;
+  const ready=PLAT_IMG.complete&&PLAT_IMG.naturalWidth>0;
   for(const p of L){
-    const x=p.x-cam;if(x>1000||x+p.w<-40)continue;const y=430-p.h;
-    ctx.save();ctx.globalAlpha=.55;ctx.fillStyle=th[1];
-    const gap=Math.max(60,p.w/3);for(let sx=x+12;sx<x+p.w-6;sx+=gap)ctx.fillRect(sx,y+18,8,430-y-18);
-    ctx.restore();
-    rounded(x,y,p.w,20,6,th[0]);
-    ctx.fillStyle=th[1];ctx.fillRect(x+5,y+15,p.w-10,5);
-    rounded(x,y,p.w,8,4,th[2]);
+    const x=p.x-cam;if(x>1000||x+p.w<-60)continue;const top=430-p.h;
+    if(!ready){rounded(x,top,p.w,20,6,th[0]);rounded(x,top,p.w,8,4,th[2]);continue}
+    const col=p.w<175?0:p.w<235?1:2,cell=PCELL[PROW[key]*3+col];
+    const dw=p.w*1.08+10,sx=dw/cell[2];
+    const sy=Math.max(sx*.55,Math.min(sx,(p.h+22)/(cell[3]-cell[4])));   // bục thấp thì ép bớt chiều cao để không lún xuống đất
+    // mặt cỏ (cell[4] + 4px) nằm đúng tại y = 430 - h, là chỗ chân nhân vật/quái chạm
+    ctx.drawImage(PLAT_IMG,cell[0],cell[1],cell[2],cell[3],x-(dw-p.w)/2,top-(cell[4]+4)*sy,dw,cell[3]*sy);
   }
 }
+/* độ cao nền dưới chân quái mặt đất (quái đi lên bục thấp như bậc thang) */
+function mobFloor(k,x,alt){
+  const L=PLATS[k];let best=0;if(!L)return 0;
+  for(const p of L)if(x>p.x+10&&x<p.x+p.w-10&&p.h<=alt+78&&p.h>best)best=p.h;
+  return best;
+}
+const upd0=updateDrawMobs;
+updateDrawMobs=function(dt){
+  const k=areaKey();
+  if(k)for(const m of mobs){
+    if(m.T.fly||!aliveM(m))continue;
+    const h=mobFloor(k,m.x,m.alt),tg=h?h+3:0;                 // +3: mặt đất quái vẽ ở y=433, người chơi ở y=430
+    m.alt+=(tg-m.alt)*ease(.3,dt);if(Math.abs(tg-m.alt)<.6)m.alt=tg;
+  }
+  upd0(dt);
+};
 
 /* ---------- Cổng dịch chuyển ---------- */
 const EARTH_PORTALS=[
