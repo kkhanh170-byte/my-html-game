@@ -198,7 +198,7 @@
 #panel .pbody{overscroll-behavior:contain;scroll-behavior:smooth}
 
 /* ===== CHƠI NGANG: canvas vừa khít chiều cao màn hình, cần điều khiển đè lên 2 bên ===== */
-@media (orientation:landscape) and (max-height:600px){
+@media (orientation:landscape) and (max-height:820px){
  html,body{height:100%;overflow:hidden}
  body{min-height:0;display:block;background:#0b161b}
  .wrap{position:fixed;inset:0;width:auto;padding:0;display:block}
@@ -214,3 +214,4 @@
 }
 @media (orientation:landscape) and (max-height:380px){.move-panel,.skill-panel{transform:scale(.6)}.hud{transform:translateX(-50%) scale(.5)}}
 @media (orientation:landscape) and (max-height:330px){.move-panel,.skill-panel{transform:scale(.5)}}
+@media (orientation:landscape) and (min-height:520px) and (max-height:820px){.move-panel,.skill-panel{transform:scale(.88)}.hud{transform:translateX(-50%) scale(.7)}}
