@@ -6,7 +6,7 @@ const ZN={
   z1:{name:'Rừng Cổ Thụ',icon:'🌲',world:4200},
   z2:{name:'Hẻm Núi Mây',icon:'⛰️',world:4600}
 };
-let zone='earth';
+let zone='earth';window.getZone=()=>zone;
 const planetNow=()=>window.getPlanet?window.getPlanet():0;
 
 /* ---------- Bục đứng: {x, w, h} (h = độ cao so với mặt đất, nhảy tối đa ~115) ---------- */
@@ -130,7 +130,7 @@ backgroundDino=function(){
   const p=planetNow();
   if(!p&&zone==='z1')sceneZ1();else if(!p&&zone==='z2')sceneZ2();else bgDino();
   const k=areaKey();if(k)drawPlats(k);
-  const L=portalsNow();if(L)L.forEach(drawPortal);
+  const L=portalsNow();if(L)L.forEach(p=>window.drawGatePortal?drawGatePortal(p):drawPortal(p));
 };
 const khDraw=drawKameHouse;
 drawKameHouse=function(){khDraw();drawPlats('village')};
