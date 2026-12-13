@@ -38,8 +38,40 @@ drawFloats=function(dt){
   }
 };
 
-/* ---- AUTO: tự đuổi quái gần nhất, đánh, dùng chiêu với tinh anh/boss, uống máu khi yếu, nhặt đồ ---- */
-let lastAtk=0,lastSkill=0,lastPot=0;
+/* ---- AUTO: tự đuổi quái gần nhất, đánh, dùng chiêu với tinh anh/boss, dùng kỹ năng + uống bình/đậu/thịt khi cần, nhặt đồ ---- */
+let lastAtk=0,lastSkill=0,lastHp=0,lastMp=0;
+/* --- Auto dùng chiêu: tự theo dõi hồi chiêu (khớp file 18) --- */
+const rdy={kienzan:0,kame:0,genki:0,dragon:0},CDS={kienzan:5,kame:4,genki:12,dragon:7},RNG={kienzan:480,kame:640,genki:440,dragon:320},COST={kienzan:18,kame:24,genki:38,dragon:30};
+const slv=()=>window.skillLv||0;
+function autoSkill(tg,ad,dx,now){
+  if(now-lastSkill<700)return;
+  const big=!!(tg.T.elite||tg.T.boss);
+  /* tinh anh/boss: dùng hết kỹ năng, chỉ chừa 10% mana. Quái thường: dùng khi mana còn trên 40% sau khi tung chiêu (đỡ phí mana đầy) */
+  const keep=maxMana*(big?.1:.4),order=big?['genki','kame','dragon','kienzan']:['kienzan','dragon','kame'];
+  for(const id of order){
+    if(now<rdy[id]||ad>RNG[id]*.9)continue;
+    const cost=Math.round(COST[id]*Math.max(.4,1-.2*slv()));
+    if(mana-cost<keep)continue;
+    const m0=mana;lastSkill=now;player.dir=dx<0?-1:1;useSkill(id);
+    rdy[id]=now+(mana<m0?CDS[id]*Math.max(.5,1-.05*slv())*1000:1000);
+    return}
+}
+/* --- Auto hồi phục: bình HP -> đậu/thịt; bình MP -> đậu. Tự đổi sang loại bình còn trong túi --- */
+const cnt=id=>{const e=document.getElementById(id),c=e&&e.querySelector('.qc');return c?(+c.textContent||0):0};
+const clk=id=>{const e=document.getElementById(id);if(e)e.click()};
+function fixQuick(t){
+  if(potCount(QUICK[t])>0)return true;
+  for(const k of POT_TIERS[t])if(potCount(k)>0){QUICK[t]=k;if(typeof updateQuick==='function')updateQuick();return true}
+  return false}
+function autoHeal(now){
+  if(hp<maxHp*.5&&now-lastHp>1200){
+    if(fixQuick('hp')){lastHp=now;useQuick('hp')}
+    else if(hp<maxHp*.3&&cnt('quickBean')>0){lastHp=now;clk('quickBean')}
+    else if(cnt('quickMeat')>0){lastHp=now;clk('quickMeat')}}
+  if(mana<maxMana*.2&&now-lastMp>1200){
+    if(fixQuick('mp')){lastMp=now;useQuick('mp')}
+    else if(mana<maxMana*.1&&cnt('quickBean')>0){lastMp=now;clk('quickBean')}}
+}
 function stopAuto(msg){window.autoMode=false;const b=document.getElementById('h2Auto');if(b)b.classList.remove('on');stickX=0;stickY=0;noteMsg(msg)}
 function walk(x,stop){const d=x-player.x;stickY=flyMode?.9:0;stickX=Math.abs(d)>stop?Math.sign(d):0}
 let aim=null,aimAt=0,aimHp=0;
@@ -47,7 +79,7 @@ window.autoStep=function(){
   if(!window.autoMode||panelOpen||fadeDir||pendingDeath)return;
   if(typeof stickPointer!=='undefined'&&stickPointer!==null)return;          // đang tự kéo cần -> ưu tiên người chơi
   const now=performance.now();
-  if(hp<maxHp*.35&&now-lastPot>1500){lastPot=now;useQuick('hp')}
+  autoHeal(now);
   if(mapId!=='dino'){stopAuto('Auto: hãy vào Map Khủng Long để có quái đánh.');return}
   let tg=null,best=1e9;for(const m of mobs){if(!aliveM(m)||m._skip>now)continue;const d=Math.abs(m.x-player.x);if(d<best){best=d;tg=m}}
   let drop=null,bd=1e9;for(const d of drops){if(d._skip)continue;const q=Math.abs(d.x-player.x);if(q<bd&&q<380){bd=q;drop=d}}
@@ -66,7 +98,7 @@ window.autoStep=function(){
   // 7 giây không làm quái mất máu -> đổi mục tiêu
   if(tg!==aim||tg.hp<aimHp||ad>170){aim=tg;aimAt=now;aimHp=tg.hp}
   else if(now-aimAt>7000){tg._skip=now+6000;aim=null}
-  if((tg.T.elite||tg.T.boss)&&mana>maxMana*.5&&now-lastSkill>1800&&ad<600){lastSkill=now;player.dir=dx<0?-1:1;useSkill(ad>150?'kame':'dragon')}
+  autoSkill(tg,ad,dx,now);
 };
 setInterval(window.autoStep,50);   // trước đây thiếu dòng này nên Auto không bao giờ chạy
 })();
