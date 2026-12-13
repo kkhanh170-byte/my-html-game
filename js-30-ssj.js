@@ -12,26 +12,35 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let rage=0,on=0,end=0,orig=null,spr=[],lastHp=null,lastKill=null;
 window.ssjUnlock=n=>{if(n>S.u){S.u=n;S.sel=n;save();noteMsg('⚡ Mở khóa '+L[n].n+'!')}};
 
-/* cắt ảnh + xóa nền trắng (loang từ mép) */
+/* cắt ảnh 5 cấp x 6 dáng (đứng, bay, đá, gồng, kame, trúng đòn) + xóa nền trắng */
 const im=new Image();im.onload=()=>{
- const X=[0,283,545,806,1065,1344],H=672,s=176/575,k=im.width/1344;
- for(let i=0;i<5;i++){
-  const c=document.createElement('canvas'),w=X[i+1]-X[i];c.width=w;c.height=H;
-  const g=c.getContext('2d');g.drawImage(im,X[i]*k,0,w*k,H*k,0,0,w,H);
-  const d=g.getImageData(0,0,w,H),p=d.data,seen=new Uint8Array(w*H),q=[];
-  const add=n=>{if(!seen[n]){seen[n]=1;const j=n*4;if(Math.min(p[j],p[j+1],p[j+2])>242){p[j+3]=0;q.push(n)}}};
-  for(let x=0;x<w;x++){add(x);add((H-1)*w+x)}for(let y=0;y<H;y++){add(y*w);add(y*w+w-1)}
-  while(q.length){const n=q.pop(),x=n%w;if(x)add(n-1);if(x<w-1)add(n+1);if(n>=w)add(n-w);if(n<w*(H-1))add(n+w)}
-  g.putImageData(d,0,0);
-  const o=bake(c,s,w/2,668);o.vt=75*s;spr[i+1]=o;window.ssjSpr=spr;
- }};im.src='ssj-sheet.jpg';
+ const W=im.width,H=im.height,all=document.createElement('canvas');all.width=W;all.height=H;
+ const g=all.getContext('2d');g.drawImage(im,0,0);
+ const d=g.getImageData(0,0,W,H),p=d.data,seen=new Uint8Array(W*H),q=[];
+ const add=n=>{if(!seen[n]){seen[n]=1;const j=n*4;if(Math.min(p[j],p[j+1],p[j+2])>240){p[j+3]=0;q.push(n)}}};
+ for(let x=0;x<W;x++){add(x);add((H-1)*W+x)}for(let y=0;y<H;y++){add(y*W);add(y*W+W-1)}
+ while(q.length){const n=q.pop(),x=n%W;if(x)add(n-1);if(x<W-1)add(n+1);if(n>=W)add(n-W);if(n<W*(H-1))add(n+W)}
+ g.putImageData(d,0,0);
+ const X=[0,182,390,585,765,978,1152],Y=[0,176,348,524,696,864],AX=[98,285,475,672,845,1065],FY=[167,339,511,686,854],s=1.15,flat=[null];
+ for(let r=0;r<5;r++){spr[r+1]=AX.map((ax,i)=>{
+  const c=document.createElement('canvas');c.width=X[i+1]-X[i];c.height=Y[r+1]-Y[r];
+  c.getContext('2d').drawImage(all,X[i],Y[r],c.width,c.height,0,0,c.width,c.height);
+  const o=bake(c,s,ax-X[i],FY[r]-Y[r]);o.vt=14*s;flat.push(o);return o})}
+ window.ssjSpr=flat};im.src='ssj-poses.jpg';
 
-/* thay toàn bộ dáng nhân vật */
-function swap(o){for(const a of [walkSpr,poseSpr])for(let i=0;i<a.length;i++)a[i]=o}
+/* đổi dáng theo hành động */
+let ph=0,hurtU=0,chU=0;
+function pose(){
+ if(!on)return;const now=performance.now(),a=spr[on];
+ if(hp<ph-.5)hurtU=now+350;ph=hp;
+ const f=now<hurtU?5:skillEffect?(skillEffect.kind==='beam'?4:3):now<chU?3:null;
+ walkSpr.forEach((_,i)=>walkSpr[i]=a[f??(i>=4?1:0)]);
+ poseSpr.forEach((_,i)=>poseSpr[i]=a[f??(i===2?1:i===3?2:0)]);
+ requestAnimationFrame(pose)}
 function start(){
  if(on||!S.u||rage<100||!spr[S.sel]||!walkSpr[0])return;
  on=S.sel;rage=0;let dur=30;try{if(localStorage.getItem('lq_ssj_break'))dur=60}catch(e){}
- end=Date.now()+dur*1000;orig=[walkSpr.slice(),poseSpr.slice()];swap(spr[on]);
+ end=Date.now()+dur*1000;orig=[walkSpr.slice(),poseSpr.slice()];ph=hp;chU=performance.now()+800;pose();
  recalc();noteMsg('⚡ Biến hình '+L[on].n+'!');tone(200,.6,'sawtooth',.07,600);ui()}
 function stop(){
  orig[0].forEach((v,i)=>walkSpr[i]=v);orig[1].forEach((v,i)=>poseSpr[i]=v);
