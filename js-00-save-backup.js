@@ -6,7 +6,7 @@
    Dữ liệu cũ luôn được chụp lại trước khi nâng cấp (khóa lq_bk_premig). */
 (function(){
 'use strict';
-const CUR=2,VER_KEY='lq_save_ver',MAIN='langque_ban14_save';
+const CUR=3,VER_KEY='lq_save_ver',MAIN='langque_ban14_save';
 /* khóa thuộc game (cùng github.io có thể có game khác nên chỉ lấy theo tiền tố) */
 const isGame=k=>/^(langque_|lq_|orbs7$)/.test(k)&&!/^lq_bk_/.test(k)&&k!==VER_KEY;
 const ls={
@@ -24,6 +24,7 @@ const fmt=t=>{try{return new Date(t).toLocaleString('vi-VN')}catch(e){return ''}
 
 /* ---- NÂNG CẤP SAVE: MIG[v] biến dữ liệu phiên bản v thành v+1 ---- */
 const MIG={
+  2:d=>{}, /* v3: thêm khóa lq_ssj, dữ liệu cũ giữ nguyên */
   1:d=>{ /* v1 -> v2: sửa kiểu dữ liệu thiếu/sai trong save chính, KHÔNG xóa gì */
     const o=mainOf(d);if(!o)return;
     if(!Array.isArray(o.bag))o.bag=[];
