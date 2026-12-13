@@ -196,3 +196,21 @@
  .ti{min-height:50px}
 }
 #panel .pbody{overscroll-behavior:contain;scroll-behavior:smooth}
+
+/* ===== CHƠI NGANG: canvas vừa khít chiều cao màn hình, cần điều khiển đè lên 2 bên ===== */
+@media (orientation:landscape) and (max-height:600px){
+ html,body{height:100%;overflow:hidden}
+ body{min-height:0;display:block;background:#0b161b}
+ .wrap{position:fixed;inset:0;width:auto;padding:0;display:block}
+ .top,.help,.note,#questLine{display:none}
+ .stage{width:min(100vw,177.78vh);width:min(100vw,177.78dvh);margin:0 auto;position:relative;top:50%;transform:translateY(-50%)}
+ canvas{border-width:0;border-radius:0;box-shadow:none}
+ .hud{position:fixed;left:50%;bottom:2px;transform:translateX(-50%) scale(.55);transform-origin:center bottom;margin:0;display:block;z-index:6;pointer-events:none}
+ #ballBar{pointer-events:auto}
+ .controls{position:fixed;left:0;right:0;bottom:0;margin:0;max-width:none;padding:0 8px 4px;gap:0;align-items:flex-end;pointer-events:none;z-index:7}
+ .move-panel,.skill-panel{pointer-events:auto;transform:scale(.7);opacity:.92}
+ .move-panel{transform-origin:left bottom}
+ .skill-panel{transform-origin:right bottom;margin-left:auto}
+}
+@media (orientation:landscape) and (max-height:380px){.move-panel,.skill-panel{transform:scale(.6)}.hud{transform:translateX(-50%) scale(.5)}}
+@media (orientation:landscape) and (max-height:330px){.move-panel,.skill-panel{transform:scale(.5)}}
