@@ -23,7 +23,7 @@ const im=new Image();im.onload=()=>{
   for(let x=0;x<w;x++){add(x);add((H-1)*w+x)}for(let y=0;y<H;y++){add(y*w);add(y*w+w-1)}
   while(q.length){const n=q.pop(),x=n%w;if(x)add(n-1);if(x<w-1)add(n+1);if(n>=w)add(n-w);if(n<w*(H-1))add(n+w)}
   g.putImageData(d,0,0);
-  const o=bake(c,s,w/2,668);o.vt=75*s;spr[i+1]=o;
+  const o=bake(c,s,w/2,668);o.vt=75*s;spr[i+1]=o;window.ssjSpr=spr;
  }};im.src='ssj-sheet.jpg';
 
 /* thay toàn bộ dáng nhân vật */
