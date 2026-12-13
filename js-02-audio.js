@@ -2,7 +2,7 @@ let audioCtx=null,soundOn=true,lastPunchAt=0,lastStepAt=0,flightOsc=null,flightG
 function audioReady(){
   if(!soundOn)return null;
   try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    if(!audioCtx.master){const m=audioCtx.createGain(),cp=audioCtx.createDynamicsCompressor();m.gain.value=4.5;cp.threshold.value=-14;cp.knee.value=10;cp.ratio.value=6;m.connect(cp);cp.connect(audioCtx.destination);audioCtx.master=m;}
+    if(!audioCtx.master){const m=audioCtx.createGain(),cp=audioCtx.createDynamicsCompressor();m.gain.value=4.5;cp.threshold.value=-14;cp.knee.value=10;cp.ratio.value=6;m.connect(cp);const out=audioCtx.createGain();out.gain.value=3;cp.connect(out);out.connect(audioCtx.destination);audioCtx.master=m;}
     if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx;
   }catch(e){return null}
 }
