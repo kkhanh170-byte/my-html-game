@@ -156,7 +156,7 @@ const rm=talkToRoshi;talkToRoshi=function(){if(questStage<1){rm();return}tone(52
 /* ---------- Triệu hồi Rồng Thần ---------- */
 let sum=null;
 callBtn.addEventListener('click',startSummon);
-function startSummon(){
+function startSummon(){window.summonFx&&summonFx();
   if(sum||panelOpen||cooling()||!hasAll())return;
   panelOpen=true;resetStick();
   const cv=document.createElement('canvas');cv.width=960;cv.height=540;cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:40;border-radius:16px;touch-action:none';stage.appendChild(cv);
