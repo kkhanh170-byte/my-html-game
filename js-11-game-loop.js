@@ -48,7 +48,7 @@ function frame(now){
   const jumping=!flyMode&&!player.ground;
   const useCycle=moving&&player.ground&&!crouch,runCycle=useCycle;
   let spr;
-  if(player.punch>0)spr=poseSpr[3];else if(flyMode)spr=poseSpr[2];else if(jumping)spr=walkSpr[6];
+  if(player.punch>0)spr=poseSpr[3];else if(flyMode&&!window.flyMountOn)spr=poseSpr[2];else if(jumping)spr=walkSpr[6];
   else if(useCycle)spr=walkSpr[4+(Math.floor(animTime)%4)];else if(crouch)spr=walkSpr[3];else spr=walkSpr[0];
   {const kind=player.punch>0?'punch':flyMode?'fly':jumping?'jump':useCycle?'run':crouch?'crouch':'idle';if(kind!==pKind){if(pSpr&&pSpr!==spr){pPrev=pSpr;pBlend=0}pKind=kind}pSpr=spr;pBlend=Math.min(1,pBlend+dt/6);if(pBlend>=1)pPrev=null;}
   const bob=flyMode?Math.sin(now/260)*5:0;
@@ -61,12 +61,12 @@ function frame(now){
    let sqY=1-.12*player.squash,sqX=1+.1*player.squash;
   if(!moving&&player.ground&&!player.punch)sqY*=1+Math.sin(now/420)*.012;
   if(crouch){sqY*=.9;sqX*=1.05;}
-  const rot=flyMode?player.vx*.035:(runCycle?.05*player.dir:0);
+  const rot=flyMode&&!window.flyMountOn?player.vx*.035:(runCycle?.05*player.dir:0);
   const fs=Math.sign(player.face||1)*Math.max(.15,Math.abs(player.face));
   ctx.save();{const ga=(hurtT>0&&Math.floor(hurtT/3)%2)?.4:1;ctx.translate(sx,footY);ctx.rotate(rot);ctx.scale(sqX*fs,sqY);if(pBlend<1&&pPrev){ctx.globalAlpha=ga*(1-Math.max(0,(pBlend-.5)*2));ctx.drawImage(pPrev.cv,-pPrev.ax,-pPrev.ay,pPrev.w,pPrev.h)}ctx.globalAlpha=ga*(pBlend<1&&pPrev?pBlend:1);ctx.drawImage(spr.cv,-spr.ax,-spr.ay,spr.w,spr.h);}ctx.restore();
   if(player.punch>0){const k=1-player.punch/18;ctx.save();ctx.translate(sx+player.dir*52,footY-92);ctx.scale(player.dir,1);ctx.globalAlpha=Math.max(0,.9-k*.8);ctx.strokeStyle='#fff7c8';ctx.shadowColor='#ffd45a';ctx.shadowBlur=10;ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.arc(-26,0,56,-.85,.85);ctx.stroke();ctx.restore()}
   drawHeadBars(sx,footY-(spr.ay-(spr.vt||0))*sqY-3);
-  if(flyMode)drawAura(sx,footY-80);
+  if(flyMode&&!window.flyMountOn)drawAura(sx,footY-80);
   drawSkillEffect();
   drawTalk();
   drawFloats(dt);drawFxs(dt);

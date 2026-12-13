@@ -2,9 +2,9 @@
 (function(){
 const M=[null,{n:'Khủng long',i:'🦖',lv:5,spd:30},{n:'Đại bàng',i:'🦅',lv:10,spd:45},{n:'Rồng',i:'🐉',lv:15,spd:60}];
 let id=0;try{id=+localStorage.getItem('lq_mount')||0}catch(e){}
-const cur=()=>{const m=M[id];return m&&level>=m.lv&&!(id===1&&flyMode)?m:null};   // khủng long không bay
+const cur=()=>{const m=M[id];return m&&!window.flyMountOn&&level>=m.lv&&!(id===1&&flyMode)?m:null};   // khủng long không bay
 const rc=recalc;
-recalc=function(){rc();const m=M[id];if(m&&level>=m.lv)spdPct+=m.spd};
+recalc=function(){rc();const m=M[id];if(m&&!window.flyMountOn&&level>=m.lv)spdPct+=m.spd};
 
 const dust=drawDust;
 drawDust=function(){
