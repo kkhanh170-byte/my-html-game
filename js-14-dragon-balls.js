@@ -110,19 +110,23 @@ function radarTick(now){
 
 /* ---------- Super Saiyan ---------- */
 ssBtn.addEventListener('click',()=>{if(panelOpen)return;D.ssOn=!D.ssOn;save();recalc();updateButtons();noteMsg(D.ssOn?'⚡ Super Saiyan! Tốc độ chạy và bay +35%':'Đã trở về dạng thường');tone(D.ssOn?330:220,.3,'sawtooth',.05,D.ssOn?500:-100)});
-function drawAura(now){
-  if(!D.ssOn||panelOpen)return;const t=now/1000,px=player.x-cam,py=433+player.y-80;
-  ctx.save();ctx.globalCompositeOperation='lighter';
-  const g=ctx.createRadialGradient(px,py,5,px,py,105+Math.sin(t*9)*6);g.addColorStop(0,'rgba(255,230,80,.40)');g.addColorStop(.6,'rgba(255,190,30,.22)');g.addColorStop(1,'rgba(255,160,0,0)');ctx.fillStyle=g;ctx.fillRect(px-130,py-140,260,280);
-  ctx.fillStyle='rgba(255,225,70,.55)';
-  for(let i=0;i<7;i++){const ox=(i-3)*13,h=70+Math.abs(Math.sin(t*10+i*1.7))*38-Math.abs(i-3)*8;ctx.beginPath();ctx.moveTo(px+ox-9,py+52);ctx.quadraticCurveTo(px+ox-3,py-h*.2,px+ox+Math.sin(t*8+i)*5,py-h);ctx.quadraticCurveTo(px+ox+3,py-h*.2,px+ox+9,py+52);ctx.fill()}
-  ctx.restore()}
+/* tóc vàng: chỉ nhuộm mảng tối DÀY (tóc) ở nửa trên, chừa viền mảnh và mắt */
+function goldHair(src){const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(src,0,0);
+  const im=x.getImageData(0,0,w,h),p=im.data,dark=new Uint8Array(w*h),out=new Uint8Array(w*h),r=Math.max(2,Math.round(h*.014));
+  let top=0;while(top<h*w&&p[top*4+3]<200)top++;const y0=top/w|0,yMax=Math.min(h,y0+(h-y0)*.44);
+  for(let i=0;i<w*yMax;i++){const j=i*4;dark[i]=p[j+3]>60&&Math.max(p[j],p[j+1],p[j+2])<100&&p[j+2]-p[j]<45?1:0}
+  for(let y=r;y<yMax-r;y++)for(let X=r;X<w-r;X++){let n=0;for(let v=-r;v<=r;v++)for(let u=-r;u<=r;u++)n+=dark[(y+v)*w+X+u];
+    if(n>=(2*r+1)*(2*r+1)*.85)for(let v=-r;v<=r;v++)for(let u=-r;u<=r;u++){const k=(y+v)*w+X+u;if(dark[k])out[k]=1}}
+  for(let i=0;i<w*h;i++)if(out[i]){const j=i*4,l=Math.min(1,(p[j]+p[j+1]+p[j+2])/240);p[j]=225+30*l;p[j+1]=165+80*l;p[j+2]=20+90*l*l}
+  x.putImageData(im,0,0);return c}
+function hairSwap(){const skip=window.ssjSpr||[];for(const o of [...walkSpr,...poseSpr]){if(!o||!o.cv||skip.includes(o))continue;
+  if(!o.base)o.base=o.cv;if(D.ssOn&&!o.gold)o.gold=goldHair(o.base);o.cv=D.ssOn?o.gold:o.base}}
 
 /* ---------- vòng lặp phụ ---------- */
 const frm=frame;frame=function(now){
   frm(now);
   if(D.cool&&Date.now()>=D.cool){D.cool=0;D.h4={i:Math.floor(Math.random()*4),taken:false};save();renderBar();noteMsg('✨ Ngọc rồng đã tái xuất hiện trên bản đồ!')}
-  drawAura(now);drawDrops(now);radarTick(now);
+  hairSwap();drawDrops(now);radarTick(now);
   if(!panelOpen&&mapId==='village'&&!D.h4.taken&&!cooling()&&Math.abs(player.x-CAND[D.h4.i])<60&&player.y>-140){D.h4.taken=true;giveBall(4,'Bạn tìm thấy Ngọc Rồng 4 sao giấu ở '+({rock:'tảng đá',tree:'gốc cổ thụ',sea:'góc biển'})[CAND_TYPE[D.h4.i]]+'!')}
   if(D.q&&!D.q.ok&&qProg()>=qGoal()){D.q.ok=true;save();noteMsg('📜 Đã xong nhiệm vụ! Quay lại gặp Quy Lão để nhận Ngọc 5★.')}
   if((now|0)%500<20)updateCdText()};
