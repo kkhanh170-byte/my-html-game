@@ -42,6 +42,7 @@ const TYPES=[
 ['beet','Bọ Dung Nham',2,'beetle',.8,{hp:4800,def:140,dmg:290,t:[3,3]}],
 ['golem','Người Đá Magma',2,'golem',1.12,{elite:1,hp:16000,def:280,dmg:580,t:[3,4],o:[5,6]}],
 ['phx','Phượng Hoàng Tro',2,'phoenix',1.35,{elite:1,boss:1,beam:'#ff5ad0',hp:55000,def:400,dmg:950,t:[4,4],o:[6,7]}]];
+window.PL_API={PL,NEED,TYPES};window.PL_SCENE={};   /* js-32 gắn hành tinh Xayda vào đây */
 for(const [id,name,p,art,sc,o] of TYPES){const spr={},w=200*sc,h=185*sc;
  for(const pose of ['idle','atk','hit','dead']){const cv=document.createElement('canvas');cv.width=w*2;cv.height=h*2;g=cv.getContext('2d');g.scale(sc*2,sc*2);
   if(pose==='dead'){g.translate(0,95);g.scale(1,.5)}if(pose==='hit'){g.translate(100,100);g.rotate(-.2);g.translate(-100,-100)}
@@ -56,14 +57,14 @@ const sd=spawnDrops;spawnDrops=m=>{const T=m.T,keep=T.t;
  if(!keep)return sd(m);
  const L=[{k:'coin',amt:rnd(...T.gold)}],SL=['gloves','armor','pants','boots','ring'];
  if(T.boss||Math.random()<(T.elite?.6:.2))L.push({k:SL[rnd(0,4)]+rnd(...keep)});
- if(planet===2)L.push({k:'crystal'});if(Math.random()<.3)L.push({k:Math.random()<.5?'potion':'mp_m'});
+ if(planet>=2)L.push({k:'crystal'});if(Math.random()<.3)L.push({k:Math.random()<.5?'potion':'mp_m'});
  L.forEach((d,i)=>drops.push({k:d.k,amt:d.amt||0,x:m.x+i*22,alt:60,vx:i-1,vy:8,age:0,life:1800,rest:false,mag:false}))};
 const dm0=damageMob;damageMob=(m,d,c)=>{dm0(m,m.T.def?Math.max(1,Math.round(d*100/(100+m.T.def))):d,c);if(m.T.beam)floats.forEach(f=>f.text=f.text.replace('Nappa',m.T.name))};
 let beams=[];
 const bb=bossBlast;bossBlast=(m,a)=>{if(!m.T.beam)return bb(m,a);beams.push({x:m.x,d:m.dir,c:m.T.beam,t:30});if((player.x-m.x)*m.dir>0&&player.y>-110)hurtPlayer(a.dmg,m.x)};
 const bt=drawBossTele;drawBossTele=m=>{if(!m.T.beam)return bt(m);ctx.fillStyle='rgba(255,60,40,.25)';ctx.fillRect(m.x-cam,340,m.dir*1000,80)};
 
-function scene(p){const q=ctx.createLinearGradient(0,0,0,430),c=p===1?['#4fbf9c','#d9f7c4']:p===2?['#240814','#d4482a']:['#3c9be0','#d8f0ff'];q.addColorStop(0,c[0]);q.addColorStop(1,c[1]);ctx.fillStyle=q;ctx.fillRect(0,0,960,540);g=ctx;
+function scene(p){if(PL_SCENE[p])return PL_SCENE[p](ctx);const q=ctx.createLinearGradient(0,0,0,430),c=p===1?['#4fbf9c','#d9f7c4']:p===2?['#240814','#d4482a']:['#3c9be0','#d8f0ff'];q.addColorStop(0,c[0]);q.addColorStop(1,c[1]);ctx.fillStyle=q;ctx.fillRect(0,0,960,540);g=ctx;
  if(p===1)[[600,70,24],[700,110,15],[820,60,19]].forEach(s=>O(...s,s[2],'#fffbd0',null));
  if(p===2){O(720,105,62,62,G(720,105,66,'#fff','#a9b8cf'),null);O(700,90,13,10,'#b8c4d655',null);O(742,130,18,14,'#b8c4d655',null)}
  [[.15,p===2?'#6b2030':'#7ab0a0',250],[.4,p===2?'#3c1220':'#4b8f7c',310]].forEach(([k,col,y])=>{for(let i=-1;i<6;i++){const x=i*260-(cam*k)%260;P([[x,430],[x+55,y+35],[x+85,y],[x+140,y+15],[x+175,y+70],[x+270,430]],col,null)}});

@@ -17,12 +17,13 @@ const PLATS={
   z1:[{x:480,w:180,h:70},{x:700,w:200,h:130},{x:1200,w:260,h:80},...st(1700,150),{x:2700,w:300,h:100},{x:3250,w:170,h:70},{x:3450,w:200,h:130},{x:3850,w:250,h:90}],
   z2:[...st(450,150),{x:1250,w:200,h:90},{x:1550,w:200,h:130},{x:1850,w:200,h:90},...st(2400,150),{x:3300,w:220,h:100},{x:3600,w:220,h:130},{x:3900,w:260,h:90}],
   p1:[...st(900,150),{x:1900,w:240,h:85},...st(2800,150),{x:3900,w:260,h:95}],
-  p2:[{x:800,w:200,h:75},{x:1050,w:200,h:130},...st(1800,150),{x:2800,w:260,h:100},...st(3400,150)]
+  p2:[{x:800,w:200,h:75},{x:1050,w:200,h:130},...st(1800,150),{x:2800,w:260,h:100},...st(3400,150)],
+  p3:[...st(850,150),{x:1750,w:240,h:90},{x:2350,w:200,h:75},{x:2570,w:200,h:130},...st(3050,150),{x:4020,w:260,h:100}]
 };
 const THEME={
   village:['#d9c9a0','#8c7a58','#7fbf5a'], earth:['#9b6b43','#6b4429','#4f9b3a'],
   z1:['#7a5a3a','#4d3622','#2f8f4e'], z2:['#8d96b5','#555c7a','#d6dcff'],
-  p1:['#3fb5a0','#1f6f78','#9bf0d2'], p2:['#7a3022','#3a1118','#ff8a1f']
+  p1:['#3fb5a0','#1f6f78','#9bf0d2'], p2:['#7a3022','#3a1118','#ff8a1f'], p3:['#8a3a22','#4f1d14','#d9743a']
 };
 function areaKey(){
   if(mapId==='village')return 'village';
@@ -44,7 +45,7 @@ window.groundAt=function(x,y,vy,grounded){
 /* sprite bục: PLAT_SHEET (data-platforms.js). Mỗi ô: [x,y,w,h,dòng mặt cỏ]; hàng = loại đất, cột = ngắn/vừa/dài */
 const PLAT_IMG=new Image();PLAT_IMG.src=PLAT_SHEET;
 const PCELL=[[0,0,166,124,18],[166,0,268,140,18],[435,0,447,146,20],[0,146,164,116,14],[166,146,269,131,17],[435,146,443,140,20],[0,286,158,112,9],[166,286,262,135,16],[435,286,434,140,19]];
-const PROW={village:0,earth:0,z1:0,z2:1,p1:1,p2:2};        // 0 = đất cỏ, 1 = đá lam, 2 = dung nham
+const PROW={village:0,earth:0,z1:0,z2:1,p1:1,p2:2,p3:2};        // 0 = đất cỏ, 1 = đá lam, 2 = dung nham
 function drawPlats(key){
   const L=PLATS[key],th=THEME[key];if(!L)return;
   for(const p of L){
