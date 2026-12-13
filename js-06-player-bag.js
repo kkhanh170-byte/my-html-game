@@ -55,9 +55,11 @@ function itemIcon(k){const it=ITEMS[k];return it.ic?'<img src="'+MS[it.ic].u+'" 
 function barHtml(v,m,c){return '<div class="sbar"><i style="width:'+Math.max(0,Math.min(100,v/m*100))+'%;background:'+c+'"></i></div>'}
 function renderPanel(){
  const need=expNeed(level),p=Math.round(exp/need*100);
- document.getElementById('pRing').style.setProperty('--p',p);document.getElementById('pLv').textContent=level;
- document.getElementById('pExp').textContent=exp+' / '+need;document.getElementById('pGold').textContent=gold;
+ const _s=(id,f)=>{const e=document.getElementById(id);if(e)f(e)};
+ _s('pRing',e=>e.style.setProperty('--p',p));_s('pLv',e=>e.textContent=level);
+ _s('pExp',e=>e.textContent=exp+' / '+need);_s('pGold',e=>e.textContent=gold);
  document.querySelectorAll('.ptabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ const _pc=document.querySelector('.pcard');if(_pc)_pc.dataset.tab=tab;   // CSS đổi bố cục theo tab
  let h='';
  if(tab==='info'){
   h+='<div class="stat" style="display:block"><div style="display:flex;justify-content:space-between"><span>❤️ HP</span><b>'+Math.ceil(hp)+' / '+maxHp+'</b></div>'+barHtml(hp,maxHp,'linear-gradient(90deg,#d93443,#ff7777)')+'</div>';
@@ -75,7 +77,7 @@ function renderPanel(){
   const b=bag[selIdx];
   if(b){const it=ITEMS[b.k];h+='<div class="idet"><b>'+it.n+'</b>'+(b.n>1?' ×'+b.n:'')+'<div>'+it.d+'</div><div class="acts">'+(it.slot?'<button class="btn" data-a="equip" data-i="'+selIdx+'">Trang bị</button>':'<button class="btn" data-a="use" data-i="'+selIdx+'">Dùng</button>')+(it.pt?'<button class="btn'+(QUICK[it.pt]===b.k?'':' alt')+'" data-a="quick" data-i="'+selIdx+'">'+(QUICK[it.pt]===b.k?'⚡ Đang dùng nhanh':'⚡ Đặt dùng nhanh')+'</button>':'')+'<button class="btn alt" data-a="drop" data-i="'+selIdx+'">Vứt</button></div></div>'}
   else h+='<div class="idet">'+(bag.length?'Chọn một vật phẩm để xem chi tiết.':'Túi đang trống. Hạ quái để nhặt vật phẩm!')+'</div>';
- }else{
+ }else if(tab==='equip'){
   h+='<div class="eqrow">';
   for(const s of ['gloves','armor','pants','boots','ring']){const k=equip[s];h+='<div class="eqslot" data-a="unequip" data-s="'+s+'"><div>'+SLOT_NAME[s]+'</div><div class="ic">'+(k?itemIcon(k):'<span style="opacity:.3">＋</span>')+'</div><div>'+(k?ITEMS[k].n:'Trống')+'</div></div>'}
   h+='</div><div class="idet">Chạm vào ô đang mặc để tháo trang bị. Vào tab Túi đồ để mặc đồ mới.<br><br>'+setInfoHtml()+'</div>';

@@ -3,7 +3,7 @@
 (function(){
 const stage=document.querySelector('.stage');
 const $=(h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
-const left=$(`<div id="h2L"><div class="h2top" id="h2Top"><div class="h2av" id="h2Av"><i class="h2face" id="h2Face"></i><b id="h2Lv">1</b></div>
+const left=$(`<div id="h2L"><div class="h2top" id="h2Top"><div class="h2av" id="h2Av"><i class="h2face" id="h2Face"></i><b id="h2Lv">1</b><u class="h2pt" id="h2Pt" hidden>+</u></div>
 <div class="h2bars"><div class="h2name">Chiến binh</div>
 <div class="h2bar hp"><i id="h2Hp"></i><span id="h2HpT"></span></div>
 <div class="h2bar mp"><i id="h2Mp"></i><span id="h2MpT"></span></div>
@@ -81,11 +81,11 @@ function drawMini(){
 /* ---- vòng cập nhật ---- */
 let bk='';
 function tick(now){
-  const need=expNeed(level),k=[Math.ceil(hp),maxHp,Math.floor(mana),maxMana,exp,need,level].join('|');
+  const need=expNeed(level),fp=typeof freeStatPts==='function'?freeStatPts():0,k=[Math.ceil(hp),maxHp,Math.floor(mana),maxMana,exp,need,level,fp].join('|');
   if(k!==bk){bk=k;
     g('h2Hp').style.width=Math.max(0,hp/maxHp*100)+'%';g('h2Mp').style.width=Math.max(0,mana/maxMana*100)+'%';g('h2Xp').style.width=Math.min(100,exp/need*100)+'%';
     g('h2HpT').textContent=Math.ceil(hp)+'/'+maxHp;g('h2MpT').textContent=Math.floor(mana)+'/'+maxMana;g('h2XpT').textContent=exp+'/'+need;
-    g('h2Lv').textContent=level;g('h2Av').style.setProperty('--p',Math.min(100,exp/need*100));
+    g('h2Lv').textContent=level;g('h2Pt').hidden=!fp;g('h2Pt').title='Có '+fp+' điểm tiềm năng chưa cộng';g('h2Av').style.setProperty('--p',Math.min(100,exp/need*100));
   }
   if(mapId!==lastMap){lastMap=mapId;g('h2MapName').textContent=MAPNAME[mapId]||mapId}
   const qk=[tab,questStage,kills,totalKills,Q.classList.contains('open'),window.questKey&&questKey()].join('|');

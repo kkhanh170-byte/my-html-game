@@ -69,3 +69,130 @@
 .h2btns #radarBtn{width:40px;height:44px;padding:0;border:0;background:none;box-shadow:none;border-radius:50%;filter:drop-shadow(0 2px 2px #0008)}
 .h2btns #radarBtn.active{background:none;box-shadow:none;filter:drop-shadow(0 0 6px #ffe135) brightness(1.15)}
 @media(max-width:600px){.h2btns #radarBtn{width:32px;height:36px;padding:0}}
+
+/* ===== BẢNG THÔNG TIN NHÂN VẬT (khung xanh đen #0f1c2e + viền vàng) ===== */
+.h2pt{position:absolute;left:-3px;top:-3px;min-width:20px;height:20px;border-radius:10px;background:linear-gradient(#ff7a5a,#d3301f);color:#fff;font:800 15px/18px "Baloo 2",sans-serif;text-align:center;text-decoration:none;border:2px solid #0b161b;animation:h2ptp 1.2s ease-in-out infinite}
+.h2pt[hidden]{display:none}
+@keyframes h2ptp{50%{transform:scale(1.18)}}
+#panel{padding:6px;background:#030a14cc}
+#panel .pcard{--gold:#ffd45a;width:min(860px,100%);max-height:96vh;border:3px solid transparent;border-radius:16px;
+ background:linear-gradient(180deg,#12243d,#0f1c2e 40%,#0a1424) padding-box,linear-gradient(135deg,#fff0b8,#d9a63a 30%,#8a5a10 50%,#ffe08a 72%,#c9921f) border-box;
+ box-shadow:0 0 0 2px #04101c,0 0 28px #2f7fe055,0 20px 60px #000d;overflow:hidden}
+#panel .pcard[data-tab=bag],#panel .pcard[data-tab=equip]{width:min(480px,100%)}
+#panel .pcard[data-tab=pot],#panel .pcard[data-tab=title]{width:min(560px,100%)}
+#panel .phead{display:none}
+#panel .ptabs{order:0;gap:0;padding:0 44px 0 0;background:linear-gradient(#0c1a2d,#132a46);border-bottom:2px solid #c9921f}
+#panel .ptabs button{border-radius:0;background:transparent;color:#7fa3c8;font-size:14px;padding:10px 2px 8px;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+#panel .ptabs button+button{border-left:1px solid #2a4668}
+#panel .ptabs button.on{color:#fff;background:linear-gradient(#1c3f66,#132a46);border-bottom-color:var(--gold);text-shadow:0 0 8px #5fb0ff}
+#panel .ptitle{order:1;position:relative;display:flex;justify-content:center;align-items:center;margin:8px 36px 4px}
+#panel .ptitle span{position:relative;z-index:1;padding:5px 22px;font-size:17px;font-weight:800;letter-spacing:.5px;color:transparent;background:linear-gradient(#ffe9a8,#e69a1c) text;-webkit-background-clip:text;background-clip:text;border:2px solid #d9a63a;border-radius:10px;background-color:#0c1a2d;text-shadow:none;filter:drop-shadow(0 2px 0 #000a);white-space:nowrap}
+#panel .ptitle .wl,#panel .ptitle .wr{flex:1;height:22px;background:linear-gradient(90deg,#8a5a10,#ffe08a);clip-path:polygon(0 100%,25% 20%,100% 0,100% 55%,40% 100%);margin-right:-6px}
+#panel .ptitle .wr{transform:scaleX(-1);margin:0 0 0 -6px}
+#panel .pclose{z-index:5;top:5px;right:6px;width:32px;height:32px;border-radius:8px;border:2px solid #ffd45a;background:linear-gradient(#ff7a5a,#c42a1c);color:#fff;font-size:17px;line-height:1;box-shadow:0 2px 0 #5a1008}
+#panel .pbody{order:2;padding:6px 10px 12px}
+#panel .pcard{display:flex;flex-direction:column}
+#panel .stat,#panel .idet,#panel .eqslot,#panel .slot{background:#12243b;border-color:#2f5078}
+#panel .idet{margin-top:8px}
+.pc-box{border:2px solid #3a5f86;border-radius:12px;background:linear-gradient(#142a44,#0e1d33);padding:8px;box-shadow:inset 0 0 0 1px #05101c}
+.pi{display:grid;grid-template-columns:1fr 1.05fr;gap:10px;align-items:stretch}
+.pc-name{display:block;margin:0 auto 4px;max-width:78%;text-align:center;border:2px solid #d9a63a;border-radius:10px;background:linear-gradient(#10243d,#0a1830);padding:3px 8px;cursor:pointer}
+.pc-name b{display:block;font-size:17px;color:#fff;letter-spacing:1px;line-height:1.1}
+.pc-name small{display:block;font-size:11px;color:#ffb84d}
+.pc-name i{display:block;font-style:normal;font-size:10px;color:#9fc2e6}
+.pc-stage{display:grid;grid-template-columns:56px 1fr 56px;gap:4px;align-items:center}
+.pc-stage .col{display:grid;gap:8px}
+.pc-stage .hw{position:relative;min-width:0}
+.pc-stage .hw:before{content:'';position:absolute;inset:8% 0 0;background:radial-gradient(ellipse at 50% 60%,#4fa0ff55,#4fa0ff00 70%)}
+.pc-stage .hero{position:relative;height:200px;background-repeat:no-repeat;background-position:center bottom;background-size:contain}
+.gs{text-align:center;cursor:pointer;touch-action:manipulation}
+.gs small{display:block;font-size:10px;line-height:1.1;color:#cfe4ff;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gi{position:relative;width:52px;height:52px;margin:0 auto;border-radius:10px;border:2px solid #4a6a90;background:linear-gradient(#1d2e4a,#0d1626);display:grid;place-items:center;box-shadow:inset 0 0 8px #0008}
+.gi img{max-width:78%;max-height:78%}
+.gs.t1 .gi{border-color:#59b84a}.gs.t2 .gi{border-color:#3d8bff;background:linear-gradient(#1b2f66,#0d1630)}.gs.t3 .gi{border-color:#a45cff;background:linear-gradient(#3a1d66,#150d30)}.gs.t4 .gi{border-color:#ffb22e;background:linear-gradient(#5a3a10,#2a1a08);box-shadow:0 0 8px #ffb22e88,inset 0 0 8px #0008}
+.gi .ge{font-size:24px;opacity:.35}.gi .ge.on{font-size:28px;opacity:1}
+.gi .pl{position:absolute;right:1px;bottom:0;font:800 11px "Baloo 2",sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
+.gi .pst{position:absolute;left:2px;top:0;font:800 9px "Baloo 2",sans-serif;font-style:normal;color:#ffd45a;text-shadow:0 1px 2px #000}
+.pc-power{position:relative;width:max-content;max-width:100%;margin:2px auto 8px;padding:3px 18px;border:2px solid #d9a63a;border-radius:12px;background:linear-gradient(#8a2420,#3d0d0d);text-align:center;box-shadow:0 0 12px #ff5a3a55}
+.pc-power small{font-size:12px;font-weight:800;color:#ffd45a}.pc-power b{font-size:20px;color:#fff;text-shadow:0 2px 0 #000a}
+.pc-btns{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:6px}
+.pc-btns button,.pu{border:2px solid #fff6;border-radius:8px;padding:8px 2px;font:800 11px "Baloo 2",sans-serif;color:#fff;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 0 #0007}
+.pc-btns .b1{background:linear-gradient(#3b86c4,#1f4f82)}.pc-btns .b2{background:linear-gradient(#ffd45a,#d9901c);color:#3a2300;border-color:#fff8}.pc-btns .b3{background:linear-gradient(#ee5a42,#a82618)}
+.pc-btns button:active,.pp:active,.pu:active{transform:translateY(2px);box-shadow:none}
+.sr{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.si{flex:0 0 auto;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-size:18px;border:2px solid #fff5;box-shadow:inset 0 0 6px #0007}
+.si.hp{background:linear-gradient(#35502f,#17301a)}.si.ki{background:linear-gradient(#1f4f82,#0e2748)}.si.atk{background:linear-gradient(#a8442b,#5a1f12)}.si.def{background:linear-gradient(#8a6a1c,#4a3608)}.si.crit{background:linear-gradient(#6a2f9a,#2f1450)}.si.spd{background:linear-gradient(#1f7a8a,#0b3844)}.si.pot{background:linear-gradient(#8a6a1c,#4a3608)}
+.sm{flex:1;min-width:0}
+.sl{display:flex;justify-content:space-between;gap:6px;font-size:12px;line-height:1.1;color:#e6f0ff;margin-bottom:3px}
+.sl span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sl b{color:#fff;white-space:nowrap;font-size:12px}.sl em{font-style:normal;font-size:10px;color:#ffb84d;font-weight:700}
+.sb{height:10px;border-radius:6px;background:#08111f;border:1px solid #2f5078;overflow:hidden}
+.sb i{display:block;height:100%;border-radius:6px;box-shadow:inset 0 2px 0 #fff4}
+.sb i.hp{background:linear-gradient(90deg,#2f9a3a,#8fe05a)}.sb i.ki{background:linear-gradient(90deg,#1f6fd0,#5fd0ff)}.sb i.atk{background:linear-gradient(90deg,#d9381f,#ff9a3c)}.sb i.def{background:linear-gradient(90deg,#c9921f,#ffe08a)}.sb i.crit{background:linear-gradient(90deg,#8a3fd0,#d98aff)}.sb i.spd{background:linear-gradient(90deg,#1fa8c0,#7ae8ff)}.sb i.pot{background:linear-gradient(90deg,#c9921f,#ffe08a)}
+.pp{flex:0 0 auto;width:32px;height:32px;border-radius:8px;border:2px solid #ffe9a8;background:linear-gradient(#ffd45a,#d9901c);color:#4a2a00;font:800 20px/1 "Baloo 2",sans-serif;padding:0;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 0 #7a4b12}
+.pp.wide{width:40px;font-size:14px}
+.pp:disabled{filter:grayscale(1) brightness(.6);opacity:.55;cursor:default;box-shadow:none}
+.pu{flex:0 0 auto;background:linear-gradient(#ffd45a,#d9901c);color:#4a2a00;border-color:#ffe9a8;padding:7px 8px}
+.pr-pts{display:flex;justify-content:space-between;align-items:center;margin-top:4px;padding:6px 8px;border:2px solid #2f5078;border-radius:10px;background:#0a1830;font-size:13px;color:#cfe4ff}
+.pr-pts b{color:#ffd45a;font-size:16px}
+.pt-head{display:flex;justify-content:space-between;align-items:center;margin:2px 0 6px;padding:8px 12px;border:2px solid #3a5f86;border-radius:12px;background:linear-gradient(#142a44,#0e1d33)}
+.pt-head small{display:block;font-size:11px;color:#9fc2e6}.pt-head b{font-size:26px;color:#ffd45a;line-height:1}
+.pt-note{font-size:11px;color:#9fc2e6;margin:0 2px 8px}.pt-d{font-size:10.5px;color:#9fc2e6}
+.ti{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;margin-bottom:6px;border:2px solid #2f5078;border-radius:10px;background:#12243b;color:#e6f0ff;cursor:pointer;touch-action:manipulation}
+.ti .tn{font-weight:800;font-size:14px}.ti small{font-size:11px;color:#9fc2e6;white-space:nowrap}
+.ti.on{border-color:#ffd45a;background:linear-gradient(#2a3a1c,#18240f)}.ti.on small{color:#ffd45a}
+.ti.lock{opacity:.5;cursor:default}
+
+/* ===== Tự co giãn theo hướng màn hình ===== */
+@media (orientation:landscape){
+ #panel{padding:2vh 2vw}
+ #panel .pcard{max-height:90vh}
+ .pi{grid-template-columns:1fr 1.05fr}
+}
+@media (orientation:landscape) and (max-height:560px){
+ #panel .ptabs button{padding:clamp(4px,1.6vh,9px) 2px;font-size:12px}
+ #panel .ptitle{margin:clamp(2px,.8vh,6px) 36px clamp(1px,.5vh,4px)}
+ #panel .ptitle span{font-size:12px;padding:1px 14px}#panel .ptitle .wl,#panel .ptitle .wr{height:14px}
+ #panel .pclose{width:26px;height:26px;font-size:14px;top:3px;right:5px}
+ #panel .pbody{padding:3px 8px 6px}
+ .pi{gap:6px}.pc-box{padding:5px}
+ .pc-name{display:flex;justify-content:center;align-items:baseline;gap:2px 8px;flex-wrap:nowrap;max-width:100%;padding:2px 6px;margin-bottom:3px;white-space:nowrap;overflow:hidden}
+ .pc-name b{font-size:14px}.pc-name small{font-size:10px}.pc-name i{font-size:9px}
+ .pc-stage{grid-template-columns:clamp(36px,11vh,48px) 1fr clamp(36px,11vh,48px);gap:3px}
+ .pc-stage .col{gap:clamp(3px,1vh,6px)}
+ .pc-stage .hero{height:clamp(84px,31vh,170px)}
+ .gi{width:clamp(30px,10vh,44px);height:clamp(30px,10vh,44px)}.gi .ge{font-size:16px}
+ .gs small{font-size:9px;margin-top:1px}
+ .pc-power{margin:3px auto 4px;padding:1px 14px}.pc-power b{font-size:15px}.pc-power small{font-size:10px}
+ .pc-btns button{padding:clamp(4px,1.4vh,8px) 2px;font-size:10.5px}
+ .sr{margin-bottom:clamp(2px,.7vh,5px);gap:6px}
+ .si{width:clamp(22px,7vh,30px);height:clamp(22px,7vh,30px);font-size:13px}
+ .pp{width:clamp(24px,7.2vh,30px);height:clamp(24px,7.2vh,30px);font-size:17px}.pp.wide{width:36px;font-size:13px}
+ .pr-pts .pp{width:clamp(22px,6.4vh,28px);height:clamp(22px,6.4vh,28px);font-size:16px;box-shadow:0 2px 0 #7a4b12}
+ .pu{padding:5px 6px;font-size:10px}
+ .sl,.sl b{font-size:11px}.sb{height:8px}
+ .pr-pts{margin-top:1px;padding:2px 8px;font-size:12px}.pr-pts b{font-size:14px}
+ .pt-head{padding:4px 10px;margin-bottom:4px}.pt-head b{font-size:20px}.pt-note{margin-bottom:4px}
+ .ti{padding:6px 10px;margin-bottom:4px}
+}
+@media (orientation:portrait){
+ #panel{padding:8px}
+ #panel .pcard{max-height:94vh}
+ .pi{grid-template-columns:1fr}
+ #panel .ptabs{padding-right:50px}
+ #panel .ptabs button{font-size:12.5px;padding:13px 2px 11px}
+ #panel .pclose{width:38px;height:38px;font-size:18px;top:6px;right:6px}
+ #panel .ptitle span{font-size:14px;padding:4px 14px}
+ .pc-stage{grid-template-columns:66px 1fr 66px}
+ .pc-stage .hero{height:190px}
+ .gi{width:60px;height:60px}.gi .ge{font-size:28px}.gs small{font-size:11px}
+ .pc-btns button{min-height:46px;font-size:12px}
+ .pc-power b{font-size:22px}
+ .si{width:40px;height:40px;font-size:20px}
+ .sr{margin-bottom:10px;gap:10px}
+ .sl,.sl b{font-size:13px}.sb{height:11px}
+ .pp{width:44px;height:44px;font-size:26px}.pp.wide{width:54px;font-size:16px}
+ .pu{min-height:44px;padding:6px 10px;font-size:12px}
+ .pr-pts{padding:8px 10px;font-size:14px}
+ .ti{min-height:50px}
+}
+#panel .pbody{overscroll-behavior:contain;scroll-behavior:smooth}
