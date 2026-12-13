@@ -6,19 +6,20 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const rc=recalc;recalc=function(){rc();maxHp+=S.hp;defv+=S.df;spdPct+=S.sp;kiAtk+=S.ki};recalc();hp=maxHp;
 const G10={10:{cost:1000,exp:.1,hp:0,df:0,sp:0,gap:1.8},50:{cost:5000,exp:.2,hp:5,df:1,sp:0,gap:1.35},100:{cost:15000,exp:.35,hp:10,df:3,sp:2,gap:1}};
 const bg={g:new Image(),t:new Image()};bg.g.src='phong-trongluc.jpg';bg.t.src='phong-thoigian.jpg';
-const ui=document.createElement('div');ui.style.cssText='position:fixed;inset:0;z-index:1000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#050a18ee;color:#fff;font:700 14px sans-serif;touch-action:none;user-select:none;-webkit-user-select:none';document.body.appendChild(ui);
+const UIB='position:fixed;inset:0;z-index:1000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#050a18ee;color:#fff;font:700 14px sans-serif;touch-action:none;user-select:none;-webkit-user-select:none';const ui=document.createElement('div');ui.style.cssText=UIB;document.body.appendChild(ui);const cvG=document.getElementById('game');
+function fitRoom(){const b=cvG.getBoundingClientRect();ui.style.cssText=UIB+';inset:auto;left:'+b.left+'px;top:'+b.top+'px;width:'+b.width+'px;height:'+b.height+'px;background:#050a18;pointer-events:none;justify-content:flex-start;gap:0';ui.style.display='flex'}
+addEventListener('resize',()=>{if(R)fitRoom()});
 const btn=(k,t)=>`<button data-k="${k}" style="padding:14px 16px;margin:3px;border:0;border-radius:12px;background:#ffd93b;color:#222;font-weight:800;touch-action:none">${t}</button>`;
-let R=null,keys={};
-const close=()=>{R=null;keys={};ui.style.display='none';panelOpen=false};
-const show=h=>{panelOpen=true;resetStick();ui.style.display='flex';ui.innerHTML=h};
-const end=msg=>{R=null;keys={};saveGame();show(`<div style="text-align:center;padding:16px">${msg}<br>${btn('x','Đóng')}</div>`)};
+let R=null,keys={},hold={j:0,k:0};
+const close=()=>{R=null;keys={};hold.j=hold.k=0;ui.style.cssText=UIB;ui.style.display='none';panelOpen=false};
+const show=h=>{panelOpen=true;resetStick();ui.style.cssText=UIB;ui.style.display='flex';ui.innerHTML=h};
+const end=msg=>{R=null;keys={};hold.j=hold.k=0;saveGame();show(`<div style="text-align:center;padding:16px">${msg}<br>${btn('x','Đóng')}</div>`)};
 function menuG(){if(panelOpen)return;show('<h3>🛸 Bulma: Phòng Trọng Lực</h3><div>Sống 60 giây, né laser. Mất 2% HP mỗi giây, ăn 🫘 để hồi.</div>'+Object.entries(G10).map(([k,v])=>btn('g'+k,`x${k} · ${v.cost} vàng`)).join('')+btn('x','Thoát'))}
 const today=()=>new Date().toLocaleDateString('vi-VN');
 function menuT(){if(panelOpen)return;if(level<25&&!S.nappa)return noteMsg('🔒 Thần Điện: cần cấp 25 hoặc đã hạ Nappa');
  const left=10-(S.day===today()?S.n:0);show(`<h3>⛩️ Phòng Tinh Thần & Thời Gian</h3><div>Còn ${left}/10 lượt hôm nay</div>`+(left>0?btn('f','⚔️ Đấu Ảo Ảnh')+btn('m','🧘 Ngồi thiền (60 giây)'):'')+btn('x','Thoát'))}
 function enter(mode,lv){
- const pads=btn('l','◀')+btn('r','▶')+(mode==='m'?btn('k','🔥 Giữ GỒNG KI'):btn('j','⤒ Nhảy'))+(mode==='f'?btn('a','👊')+btn('b','💥'):'')+btn('x','Thoát');
- show(`<canvas width="960" height="378" style="width:100%;max-height:70vh;object-fit:contain"></canvas><div>${pads}</div>`);
+ show('');fitRoom();ui.innerHTML=`<canvas width="960" height="378" style="width:100%;height:100%;object-fit:contain;display:block;background:#050a18"></canvas><button data-k="x" style="position:absolute;top:6px;right:6px;pointer-events:auto;padding:6px 12px;border:0;border-radius:10px;background:#ffd93bdd;color:#222;font-weight:800">✕ Thoát</button><div style="position:absolute;bottom:4px;left:0;right:0;text-align:center;font:700 12px sans-serif;color:#fff9;pointer-events:none">${mode==='m'?'Giữ nút ĐẤM để gồng ki · ':''}Dùng vòng tròn + nút Nhảy</div>`;
  R={mode,lv,c:ui.querySelector('canvas').getContext('2d'),x:250,y:0,vy:0,dir:1,hp:maxHp,t:0,las:[],next:1,bean:null,nb:12,hit:0,pc:0,bc:0,shot:[],exp:0,
   e:{x:720,hp:maxHp*1.1,cd:1.5,wind:0},last:performance.now()};requestAnimationFrame(run)}
 ui.addEventListener('pointerdown',ev=>{const b=ev.target.closest('button');if(!b)return;const k=b.dataset.k;
@@ -26,6 +27,9 @@ ui.addEventListener('pointerdown',ev=>{const b=ev.target.closest('button');if(!b
  if(!R){if(k[0]==='g'){const v=G10[k.slice(1)];if(gold<v.cost)return b.textContent='Không đủ vàng';gold-=v.cost;saveGame();enter('g',+k.slice(1))}
   else if(k==='f'||k==='m'){if(S.day!==today()){S.day=today();S.n=0}if(S.n>=10)return;S.n++;save();if(k==='f'){close();arena()}else enter(k)}return}
  keys[k]=1;b.setPointerCapture(ev.pointerId);b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys[k]=0});
+const jBtn=document.getElementById('jumpBtn'),pBtn=document.querySelector('.punch-button');
+const hook=(el,k)=>el&&el.addEventListener('pointerdown',e=>{if(!R)return;e.stopImmediatePropagation();e.preventDefault();hold[k]=1;const f=()=>{hold[k]=0;removeEventListener('pointerup',f);removeEventListener('pointercancel',f)};addEventListener('pointerup',f);addEventListener('pointercancel',f)},true);
+hook(jBtn,'j');hook(pBtn,'k');
 const power=()=>Math.max(maxHp/18,(30+kiAtk)*(1+atkBonus/100));
 function win(){const r=R;
  if(r.mode==='g'){const v=G10[r.lv],x=Math.round(expNeed(level)*v.exp);S.hp+=v.hp;S.df+=v.df;S.sp+=v.sp;if(r.lv===100)S.g100=1;save();recalc();gainExp(x,player.x);
@@ -34,8 +38,8 @@ function win(){const r=R;
  end(`🧘 Thiền xong: +${Math.round(r.exp)} EXP`)}
 function sprite(g,o,x,y,dir,f){if(!o)return;g.save();g.translate(x,y);g.scale(dir,1);if(f)g.filter=f;g.drawImage(o.cv,-o.w/2,-o.h,o.w,o.h);g.restore()}
 function run(now){const r=R;if(!r)return;const dt=Math.min(.05,(now-r.last)/1000),g=r.c,F=350,slow=r.mode==='g'?.5:1;r.last=now;r.t+=dt;
- const dx=(keys.r?1:0)-(keys.l?1:0);if(dx){r.dir=dx;r.x=Math.max(70,Math.min(890,r.x+dx*370*(1+spdPct/100)*slow*dt))}
- if(keys.j&&r.y>=0)r.vy=-640*(slow<1?.66:1.1);r.vy+=1700*dt;r.y=Math.min(0,r.y+r.vy*dt);
+ const dx=Math.abs(stickX)>.2?stickX:0;if(dx){r.dir=dx>0?1:-1;r.x=Math.max(70,Math.min(890,r.x+dx*370*(1+spdPct/100)*slow*dt))}
+ if(hold.j&&r.y>=0)r.vy=-640*(slow<1?.66:1.1);r.vy+=1700*dt;r.y=Math.min(0,r.y+r.vy*dt);
  const im=r.mode==='g'?bg.g:bg.t;g.clearRect(0,0,960,378);if(im.complete&&im.naturalWidth)g.drawImage(im,0,0,960,378);
  r.hit-=dt;const hurt=d=>{if(r.hit<=0){r.hp-=d;r.hit=.7}};
  if(r.mode==='g'){r.hp-=maxHp*.02*dt;
@@ -56,7 +60,7 @@ function run(now){const r=R;if(!r)return;const dt=Math.min(.05,(now-r.last)/1000
   const gs=window.ssjSpr&&ssjSpr[1];sprite(g,gs||walkSpr[0],e.x,F,face,gs?'saturate(.6) brightness(.9)':'invert(.25) hue-rotate(180deg)');
   g.fillStyle='#d33';g.fillRect(600,12,340*Math.max(0,e.hp)/(maxHp*1.1),14);g.fillStyle='#000';g.fillText('',0,0);
   if(e.hp<=0)return win()}
- if(r.mode==='m'&&keys.k){const x=expNeed(level)*.01*dt;r.exp+=x;r.bank=(r.bank||0)+x;if(r.bank>=expNeed(level)*.05){gainExp(Math.round(r.bank),player.x);r.bank=0}g.fillStyle='#ffe45c66';g.beginPath();g.ellipse(r.x,F-80,70,110+Math.sin(r.t*20)*8,0,0,7);g.fill()}
+ if(r.mode==='m'&&hold.k){const x=expNeed(level)*.01*dt;r.exp+=x;r.bank=(r.bank||0)+x;if(r.bank>=expNeed(level)*.05){gainExp(Math.round(r.bank),player.x);r.bank=0}g.fillStyle='#ffe45c66';g.beginPath();g.ellipse(r.x,F-80,70,110+Math.sin(r.t*20)*8,0,0,7);g.fill()}
  sprite(g,walkSpr[0],r.x,F+r.y,r.dir,r.hit>0?'brightness(2)':'');
  g.fillStyle='#000a';g.fillRect(12,8,344,22);g.fillStyle='#4ade50';g.fillRect(14,12,340*Math.max(0,r.hp)/maxHp,14);
  g.fillStyle=r.mode==='g'?'#fff':'#222';g.font='800 22px sans-serif';if(r.mode!=='f')g.fillText(Math.max(0,Math.ceil(60-r.t))+'s'+(r.mode==='m'?' · +'+Math.round(r.exp)+' EXP':' · x'+r.lv),14,56);
@@ -92,7 +96,7 @@ const dm1=drawMob;drawMob=m=>{const a=window.ssjSpr;if(m.type!=='shadow'||!a)ret
  ctx.scale(m.dir,1);ctx.filter='hue-rotate(230deg) brightness(.85)';ctx.drawImage(o.cv,-o.cv.width/DPR/2,-o.cv.height/DPR,o.cv.width/DPR,o.cv.height/DPR);ctx.restore();
  ctx.fillStyle='#000a';ctx.fillRect(x-62,230,124,12);ctx.fillStyle='#e33';ctx.fillRect(x-60,232,120*Math.max(0,m.hp)/m.max,8)};
 /* NPC Bulma ở trạm, cổng Thần Điện ở làng */
-const BX=170,TX=2650;
+const BX=820,TX=2650;
 const bd=backgroundDino;backgroundDino=()=>{bd();if(mapId!=='station')return;const x=BX-cam,y=433;ctx.save();
  ctx.fillStyle='#d6456f';ctx.fillRect(x-18,y-85,36,55);ctx.fillStyle='#24406a';ctx.fillRect(x-14,y-32,11,32);ctx.fillRect(x+3,y-32,11,32);
  ctx.fillStyle='#2fc4c9';ctx.beginPath();ctx.arc(x,y-108,27,0,7);ctx.fill();ctx.fillStyle='#ffe0c4';ctx.beginPath();ctx.arc(x,y-102,19,0,7);ctx.fill();
