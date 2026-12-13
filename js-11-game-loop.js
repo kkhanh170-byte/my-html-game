@@ -52,7 +52,7 @@ function frame(now){
   else if(useCycle)spr=walkSpr[4+(Math.floor(animTime)%4)];else if(crouch)spr=walkSpr[3];else spr=walkSpr[0];
   {const kind=player.punch>0?'punch':flyMode?'fly':jumping?'jump':useCycle?'run':crouch?'crouch':'idle';if(kind!==pKind){if(pSpr&&pSpr!==spr){pPrev=pSpr;pBlend=0}pKind=kind}pSpr=spr;pBlend=Math.min(1,pBlend+dt/6);if(pBlend>=1)pPrev=null;}
   const bob=flyMode?Math.sin(now/260)*5:0;
-  let sx=player.x-cam,footY=430+player.y+bob;
+  let sx=player.x-cam,footY=430+player.y+bob-(window.mountLift||0);
   const lift=Math.min(1,-player.y/260);ctx.fillStyle=`rgba(50,35,15,${.3*(1-lift*.7)})`;ctx.beginPath();ctx.ellipse(sx,433,40*(1-lift*.5),8*(1-lift*.5),0,0,Math.PI*2);ctx.fill();
   if(runCycle&&Math.random()<.35*dt)makeDust(sx-player.dir*18,footY-5);
   if(player.landFx){for(let i=0;i<7;i++)makeDust(sx+(Math.random()-.5)*40,footY-3);player.landFx=0;}
