@@ -22,7 +22,10 @@ function load(){try{const o=JSON.parse(localStorage.getItem(TREE_KEY)||'null');i
   grow((Date.now()-T.last)/1000)}   // cây vẫn mọc đậu khi bạn tắt game (tối đa bằng sản lượng)
 function save(){T.last=Date.now();try{localStorage.setItem(TREE_KEY,JSON.stringify(T))}catch(e){}}
 function grow(sec){const d=TREE[T.lv];if(T.beans>=d[1]){T.prog=0;return}T.prog+=sec;while(T.prog>=d[2]&&T.beans<d[1]){T.prog-=d[2];T.beans++}if(T.beans>=d[1])T.prog=0}
-setInterval(()=>{grow(1);save()},1000);
+/* Tính theo thời gian thực đã trôi qua (không mất nhịp khi tab bị tạm dừng), rồi đậu chín tự vào túi ở mọi nơi */
+function tick(){const now=Date.now(),dt=Math.max(0,Math.min(86400*30,(now-T.last)/1000));grow(dt);if(T.beans>0)autoHarvest();else save()}
+setInterval(tick,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 const stockTotal=()=>Object.values(T.stock).reduce((a,b)=>a+b,0);
 const bestBean=()=>{for(let l=10;l>=1;l--)if(T.stock[l]>0)return l;return 0};
 
@@ -37,6 +40,11 @@ const tInfo=ui.querySelector('.tinfo'),bUp=ui.querySelector('.up'),tConf=ui.quer
 let lastTxt='';
 function near(){return mapId==='village'&&Math.abs(player.x-TREE_X)<260}
 let lastHarvest=0;
+function autoHarvest(){
+  const n=T.beans;if(n<=0)return;
+  T.stock[T.lv]=(T.stock[T.lv]||0)+n;T.beans=0;T.prog=0;save();if(window.onBeanHarvest)window.onBeanHarvest(n);
+  try{addFloat(player.x,-190,'🫘 +'+n+' Đậu thần vào túi','#8fffa0')}catch(e){}
+  updateBeanBtn()}
 function harvest(){
   if(T.beans<=0)return;
   const n=T.beans;T.stock[T.lv]=(T.stock[T.lv]||0)+n;T.beans=0;T.prog=0;save();if(window.onBeanHarvest)window.onBeanHarvest(n);
