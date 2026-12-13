@@ -34,7 +34,7 @@ const power=()=>Math.max(maxHp/18,(30+kiAtk)*(1+atkBonus/100));
 function win(){const r=R;
  if(r.mode==='g'){const v=G10[r.lv],x=Math.round(expNeed(level)*v.exp);S.hp+=v.hp;S.df+=v.df;S.sp+=v.sp;if(r.lv===100)S.g100=1;save();recalc();gainExp(x,player.x);
   if(r.lv>=50&&window.ssjUnlock)ssjUnlock(2);return end(`🏆 Qua Trọng Lực x${r.lv}!<br>+${x} EXP${v.hp?` · +${v.hp} HP · +${v.df} Giáp`:''}${v.sp?' · +2% tốc chạy':''}`)}
- if(r.mode==='f'){S.ki+=50;save();recalc();try{localStorage.setItem('lq_ssj_break','1')}catch(e){}if(window.ssjUnlock)ssjUnlock(3);return end('🏆 Thắng Ảo Ảnh!<br>+50 sức đánh chưởng · Biến hình 60 giây')}
+ if(r.mode==='f'){S.ki+=50;save();recalc();try{localStorage.setItem('lq_ssj_break','1')}catch(e){}if(window.ssjUnlock)ssjUnlock(3);return end('🏆 Thắng Ảo Ảnh!<br>+50 sức đánh chưởng · Biến hình 180 giây')}
  end(`🧘 Thiền xong: +${Math.round(r.exp)} EXP`)}
 function sprite(g,o,x,y,dir,f){if(!o)return;g.save();g.translate(x,y);g.scale(dir,1);if(f)g.filter=f;g.drawImage(o.cv,-o.w/2,-o.h,o.w,o.h);g.restore()}
 function run(now){const r=R;if(!r)return;const dt=Math.min(.05,(now-r.last)/1000),g=r.c,F=350,slow=r.mode==='g'?.5:1;r.last=now;r.t+=dt;

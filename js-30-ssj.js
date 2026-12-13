@@ -1,15 +1,17 @@
 /* ===== BIẾN HÌNH SIÊU XAYDA (5 cấp) ===== */
 (function(){
 const L=[null,
- {n:'SSJ1',dm:2,spd:40,crit:0,c:'#ffd93b'},
- {n:'SSJ2',dm:2.8,spd:55,crit:15,c:'#ffe45c'},
- {n:'SSJ3',dm:3.8,spd:75,crit:25,c:'#ffc400'},
- {n:'SSJ4',dm:5,spd:90,crit:25,regen:15,c:'#ff4a1f'},
- {n:'Blue',dm:7,spd:120,crit:40,c:'#27c4ff'}];
-const KEY='lq_ssj';let S={u:0,sel:0};
+ {n:'SSJ1',dm:2,need:10,spd:40,crit:0,c:'#ffd93b'},
+ {n:'SSJ2',dm:4,need:20,spd:55,crit:15,c:'#ffe45c'},
+ {n:'SSJ3',dm:8,need:40,spd:75,crit:25,c:'#ffc400'},
+ {n:'SSJ4',dm:16,need:80,spd:90,crit:25,regen:15,c:'#ff4a1f'},
+ {n:'Blue',dm:32,need:160,spd:120,crit:40,c:'#27c4ff'}];
+const MAXR=160,DUR=90;
+const KEY='lq_ssj';let S={u:0,sel:0,r:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let rage=0,on=0,end=0,orig=null,spr=[],lastHp=null,lastKill=null;
+const save=()=>{S.r=Math.floor(rage);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const addR=n=>{rage=Math.min(MAXR,rage+n);if(Math.floor(rage)!==S.r)save()};
+let rage=Math.max(0,Math.min(MAXR,+S.r||0)),on=0,end=0,orig=null,spr=[],lastHp=null,lastKill=null;
 window.ssjUnlock=n=>{if(n>S.u){S.u=n;S.sel=n;save();noteMsg('⚡ Mở khóa '+L[n].n+'!')}};
 
 /* atlas cắt sẵn: 5 hàng (cấp) x 21 khung: đứng 0-1, chạy 2-5, nhảy 6-9, đòn 10-13, gồng 14-17, bay 18, kame 19, trúng đòn 20 */
@@ -22,6 +24,8 @@ im.onload=()=>{const a=get(1);flat.splice(1,0,...[0,18,13,17,19,20].map(i=>a[i])
 im.src='ssj-atlas.webp';
 
 /* đổi khung hình theo hành động */
+/* khung đứng yên không dính viền sáng (cấp 2,3 dùng khung gồng nhỏ, cấp 4,5 dùng khung 12) */
+const IDLE=[0,[0,1],[14],[14],[12],[12]];
 let ph=0,hurtU=0,chU=0,combo=0,lastP=0;
 function pose(){
  if(!on)return;const t=performance.now(),a=get(on),step=Math.floor(t/110)%4;
@@ -35,12 +39,12 @@ function pose(){
  else if(flyMode)f=18;
  else if(!player.ground)f=player.vy<-3?7:player.vy<3?8:9;
  else if(Math.abs(player.vx)>.5)f=2+step;
- else f=Math.floor(t/350)%2;
+ else f=IDLE[on][Math.floor(t/350)%IDLE[on].length];
  walkSpr.fill(a[f]);poseSpr.fill(a[f]);
  requestAnimationFrame(pose)}
 function start(){
- if(on||!S.u||rage<100||!im.naturalWidth||!walkSpr[0])return;
- on=S.sel;rage=0;let dur=30;try{if(localStorage.getItem('lq_ssj_break'))dur=60}catch(e){}
+ if(on||!S.u||rage<L[S.sel].need||!im.naturalWidth||!walkSpr[0])return;
+ on=S.sel;rage-=L[on].need;save();let dur=DUR;try{if(localStorage.getItem('lq_ssj_break'))dur=DUR*2}catch(e){}
  end=Date.now()+dur*1000;orig=[walkSpr.slice(),poseSpr.slice()];ph=hp;chU=performance.now()+800;pose();
  recalc();noteMsg('⚡ Biến hình '+L[on].n+'!');tone(200,.6,'sawtooth',.07,600);ui()}
 function stop(){
@@ -48,8 +52,8 @@ function stop(){
  on=0;recalc();hp=Math.min(hp,maxHp);ui()}
 
 const rc=recalc;recalc=function(){rc();if(on){spdPct+=L[on].spd;critRate=Math.min(100,critRate+L[on].crit)}};
-const hm=hitMobs;hitMobs=function(r,d,p,v,sk){return hm(r,on&&sk?d*L[on].dm:d,p,v,sk)};
-const us=useSkill;useSkill=function(id){const m=mana;us(id);if(mana<m){if(!on)rage=Math.min(100,rage+5);if(on&&skillEffect&&skillEffect.kind==='beam')skillEffect.color=L[on].c}ui()};
+const hm=hitMobs;hitMobs=function(r,d,p,v,sk){if(!on)return hm(r,d,p,v,sk);const m=L[on].dm,k=kiAtk;kiAtk=k*m;try{return hm(r,d*m,p,v,sk)}finally{kiAtk=k}};
+const us=useSkill;useSkill=function(id){const m=mana;us(id);if(mana<m){if(!on)addR(1);if(on&&skillEffect&&skillEffect.kind==='beam')skillEffect.color=L[on].c}ui()};
 const ds=drawSkillEffect;drawSkillEffect=function(){
  if(!on||!skillEffect||skillEffect.kind!=='beam')return ds();
  const y=430+skillEffect.y;ctx.save();ctx.translate(0,y);ctx.scale(1,1.5);ctx.translate(0,-y);ds();ctx.restore()};
@@ -61,14 +65,14 @@ const go=mk(),pick=mk();document.querySelector('.stage').appendChild(box);
 go.onclick=start;
 pick.onclick=()=>{if(!on&&S.u){S.sel=S.sel%S.u+1;save();ui()}};
 function ui(){box.style.display=S.u?'flex':'none';if(!S.u)return;
- go.textContent=on?'⚡'+L[on].n+' '+Math.max(0,Math.ceil((end-Date.now())/1000))+'s':rage>=100?'⚡ BIẾN HÌNH':'Nộ '+Math.floor(rage)+'%';
- go.style.opacity=on||rage>=100?1:.6;pick.textContent=L[S.sel].n+' ▾';pick.hidden=!!on||S.u<2}
+ const nd=L[S.sel].need;go.textContent=on?'⚡'+L[on].n+' x'+L[on].dm+' '+Math.max(0,Math.ceil((end-Date.now())/1000))+'s':rage>=nd?'⚡ BIẾN HÌNH':'Nộ '+Math.floor(rage)+'/'+nd;
+ go.style.opacity=on||rage>=nd?1:.6;pick.textContent=L[S.sel].n+' ▾';pick.hidden=!!on||S.u<2}
 
 /* nộ, hết giờ, hồi phục, mở khóa */
 let sec=0;setInterval(()=>{
  if(!S.u&&level>=15)window.ssjUnlock(1);
  if(!S.u&&mobs.some(m=>m.T&&/Nappa/.test(m.T.name)&&m.hp<=0))window.ssjUnlock(1);
- if(!on&&lastHp!==null){if(hp<lastHp)rage=Math.min(100,rage+6);if(totalKills>lastKill)rage=Math.min(100,rage+8*(totalKills-lastKill))}
+ if(!on&&lastHp!==null){if(hp<lastHp)addR(1);if(totalKills>lastKill)addR(2*(totalKills-lastKill))}
  lastHp=hp;lastKill=totalKills;
  if(on){if(Date.now()>=end)stop();else if(++sec%5===0&&L[on].regen&&hp>0){hp=Math.min(maxHp,hp+15);mana=Math.min(maxMana,mana+15)}}
  ui()},200);
