@@ -46,9 +46,10 @@ let drops=[];
 const rollBalls=m=>{
   if(cooling())return;const T=m.T,r=Math.random;
   const drop=s=>drops.push({x:m.x+(r()-.5)*70,star:s,map:mapId,age:0});
-  if(T.boss){if(!D.bossDone){D.bossDone=true;save();drop(1)}else if(r()<.3)drop(1)}
-  else if(T.elite){if(r()<.35)drop(3);if(r()<.25)drop(2)}
-  else{if(r()<.10)drop(7);if(r()<.08)drop(6)}};
+  /* TỈ LỆ RƠI NGỌC (chỉnh ở đây) */
+  if(T.boss){if(!D.bossDone){D.bossDone=true;save();drop(1)}else if(r()<.4)drop(1);if(r()<.5)drop(5)}
+  else if(T.elite){if(r()<.5)drop(3);if(r()<.35)drop(2);if(r()<.15)drop(5)}
+  else{if(r()<.15)drop(7);if(r()<.12)drop(6);if(r()<.02)drop(5)}};
 const sd0=spawnDrops;spawnDrops=function(m){sd0(m);try{rollBalls(m)}catch(e){}};
 
 /* ---------- Tinh anh xuất hiện định kỳ (60 giây / lần) ---------- */
