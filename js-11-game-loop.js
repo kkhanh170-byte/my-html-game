@@ -24,14 +24,14 @@ function frame(now){
   player.y+=player.vy*dt;
   const _gy=window.groundAt?groundAt(player.x,player.y,player.vy,player.ground):0;if(player.y>=_gy){const wasAirborne=!player.ground,impact=player.vy;player.y=_gy;if(flyMode){flyMode=false;stopFlightHum();player.vy=0;player.ground=true;if(wasAirborne){playSfx('land');player.squash=Math.min(1,.35+impact/14);player.landFx=1;}}else{player.vy=0;player.ground=true;if(wasAirborne){playSfx('land');player.squash=Math.min(1,.35+impact/14);player.landFx=1;}}}
   if(player.y< -280){player.y=-280;player.vy=0;}
-  if(player.punch>0)player.punch=Math.max(0,player.punch-dt);player.squash*=Math.pow(.84,dt);player.face+=(player.dir-player.face)*ease(.32,dt);
+  if(player.punch>0)player.punch=Math.max(0,player.punch-dt);player.squash*=Math.pow(.84,dt);player.face=player.dir;
   let moving=Math.abs(player.vx)>.35;
   if(player.ground&&moving){
     const stepGap=245,now=performance.now();
     if(now-lastStepAt>stepGap){playSfx('run');lastStepAt=now;}
   }
   if(moving&&player.ground){animTime+=Math.abs(player.vx)*dt/33;}else if(player.ground)animTime=0;
-  {const target=Math.max(0,Math.min(world-960,player.x-420+player.face*(flyMode?190:120)));cam+=(target-cam)*ease(.09,dt);}
+  {const target=Math.max(0,Math.min(world-960,player.x-480));cam+=(target-cam)*ease(.12,dt);}
   if(mapId==='village'){background();drawKameHouse();drawGate(gateX,'🦖 Map Khủng Long');}else{backgroundDino();drawGate(backGateX,'🏝️ Nhà Quy Lão');}
 
   // NPC proximity and first-visit prompt

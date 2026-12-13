@@ -14,7 +14,7 @@ const EV=[
 ];
 window.fireEvent=i=>EV[i]();
 setInterval(()=>{
-  if(document.hidden||mapId!=='dino'){return}
+  if(document.hidden||mapId!=='dino'||window.inRealm){return}
   if(boss&&!aliveM(boss)&&mobs.includes(boss)){boss=null;gold+=500;saveGame();ball('🏆 Đẩy lùi Kẻ Xâm Lăng! +500 vàng và 1 viên ngọc rồng.')}
   if(boss&&!mobs.includes(boss))boss=null;
   if(--wait<=0&&!boss&&!chest&&!bless){wait=EV[Math.random()*3|0]()?240:20}
