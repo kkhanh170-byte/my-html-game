@@ -1,5 +1,5 @@
 /* ===== Cổng dịch chuyển thời gian: vòng đá, xoáy năng lượng, bánh răng, số La Mã ===== */
-drawGate=function(wx,label){
+window.drawTimeGate=drawGate=function(wx,label){
   const x=wx-cam;if(x<-140||x>1100)return;
   const t=performance.now()/1000,cy=345,TAU=6.283;
   const oval=(rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,cy,rx,ry,0,0,TAU);ctx.fill()};

@@ -91,7 +91,7 @@ function ship(x,y,s,fire){g=ctx;ctx.save();ctx.translate(x,y);ctx.scale(s,s);
  g.beginPath();g.moveTo(0,-80);g.bezierCurveTo(55,-40,45,25,28,50);g.lineTo(-28,50);g.bezierCurveTo(-45,25,-55,-40,0,-80);g.fillStyle=G(0,-15,70,'#fff','#8ea2bd');g.fill();g.strokeStyle='#1b1224';g.lineWidth=3;g.stroke();
  O(0,-18,18,18,G(0,-18,19,'#c9f6ff','#1d6aa8'));ctx.restore()}
 const bd=backgroundDino;backgroundDino=()=>{planet?scene(planet):mapId==='station'?scene(0):bd();station()};
-const kh=drawKameHouse;drawKameHouse=()=>{world=4300;kh();dg(SG,'🚀 Trạm Tàu Vũ Trụ')};
+const kh=drawKameHouse;drawKameHouse=()=>{world=4300;kh();(window.drawTimeGate||dg)(SG,'🚀 Trạm Tàu Vũ Trụ')};
 const dg=drawGate;drawGate=(...a)=>{if(!planet)dg(...a)};
 const sw=switchMap;switchMap=to=>{if(!planet)sw(to)};
 const em=enterMap;enterMap=to=>{if(to!=='dino')planet=0;const from=mapId;em(to);if(to==='station'){world=960;player.x=230;cam=0}if(to==='village'&&from==='station'){world=4300;player.x=SG-120;cam=world-960}beams=[];armed=false;
