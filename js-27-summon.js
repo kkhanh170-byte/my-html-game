@@ -1,6 +1,18 @@
 /* ===== Hiệu ứng triệu hồi: trời tối, sét, cột sáng, đá bay; hiện ảnh rong-than.jpg do bạn tải lên ===== */
 (function(){
-const img=new Image();img.src='rong-than.jpg';
+const img=new Image();let pic=img;
+/* nạp ảnh; nếu nền trắng thì tự xóa nền; rồi dùng chung cho cả hiệu ứng triệu hồi và màn ước nguyện (file 14) */
+img.onload=()=>{
+  try{
+    const k=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*k),h=Math.round(img.naturalHeight*k);
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,0,0,w,h);
+    const d=x.getImageData(0,0,w,h),q=d.data;
+    const corner=[0,(w-1)*4,(h-1)*w*4,((h-1)*w+w-1)*4].every(i=>Math.min(q[i],q[i+1],q[i+2])>228);
+    if(corner){for(let i=0;i<q.length;i+=4){const m=Math.min(q[i],q[i+1],q[i+2]);if(m>=244)q[i+3]=0;else if(m>222)q[i+3]=q[i+3]*(244-m)/22}x.putImageData(d,0,0)}
+    const o=new Image();o.onload=()=>{pic=o;window.shenronImg=o};o.src=c.toDataURL('image/png');
+  }catch(e){pic=img;window.shenronImg=img}
+};
+img.src='rong-than.jpg';
 let on=null;
 window.summonFx=function(){
   if(on)return;
@@ -26,8 +38,8 @@ window.summonFx=function(){
     const w=Math.min(1,t/.8)*(26+Math.sin(t*30)*6),beam=g.createLinearGradient(W/2-w*3,0,W/2+w*3,0);
     beam.addColorStop(0,'#ffb00000');beam.addColorStop(.5,'#fff6c0');beam.addColorStop(1,'#ffb00000');g.fillStyle=beam;g.fillRect(W/2-w*3,H*.1,w*6,H*.8);
     g.globalCompositeOperation='source-over';
-    if(t>1.2&&img.naturalWidth){const k=Math.min(1,(t-1.2)/1.6),e=1-Math.pow(1-k,3),iw=W*(.35+.63*e),ih=iw*img.naturalHeight/img.naturalWidth;
-      g.save();g.globalAlpha*=k;g.shadowColor='#ffe27a';g.shadowBlur=35;g.drawImage(img,(W-iw)/2,H*.46-ih/2+(1-e)*H*.3+Math.sin(t*2.5)*6,iw,ih);g.restore()}
+    if(t>1.2&&pic.naturalWidth){const k=Math.min(1,(t-1.2)/1.6),e=1-Math.pow(1-k,3),iw=W*(.35+.63*e),ih=iw*pic.naturalHeight/pic.naturalWidth;
+      g.save();g.globalAlpha*=k;g.shadowColor='#ffe27a';g.shadowBlur=35;g.drawImage(pic,(W-iw)/2,H*.46-ih/2+(1-e)*H*.3+Math.sin(t*2.5)*6,iw,ih);g.restore()}
     g.globalCompositeOperation='lighter';
     bolts=bolts.filter(b=>(b.life-=.09)>0);
     for(const b of bolts){g.beginPath();b.p.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.strokeStyle='rgba(255,215,90,'+b.life*.4+')';g.lineWidth=9;g.stroke();g.strokeStyle='rgba(255,255,235,'+b.life+')';g.lineWidth=2;g.stroke()}
