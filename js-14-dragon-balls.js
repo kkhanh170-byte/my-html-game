@@ -8,16 +8,16 @@ window.skillLv=0;
 const CD_MS=5*60*1000;                 // hồi chiêu 5 phút sau khi ước
 const CAND=[900,1650,2300,3600];       // 4 chỗ có thể giấu ngọc 4★ trong làng: tảng đá, cổ thụ, tảng đá, góc biển
 const CAND_TYPE=['rock','tree','rock','sea'];
-let D={b:[0,0,0,0,0,0,0],cool:0,bossDone:false,h4:{i:Math.floor(Math.random()*4),taken:false},w:{pow:0,skill:0,ss:false},ssOn:false,q:null};
+let D={b:[0,0,0,0,0,0,0],cool:0,bossDone:false,h4:{i:Math.floor(Math.random()*4),taken:false},w:{pow:0,skill:0,ss:false},ssOn:false,q:null,wished:false};
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){
   if(Array.isArray(o.b))D.b=[0,1,2,3,4,5,6].map(i=>Math.max(0,o.b[i]|0));
   D.cool=+o.cool||0;D.bossDone=!!o.bossDone;
   if(o.h4&&o.h4.i>=0&&o.h4.i<CAND.length)D.h4={i:o.h4.i|0,taken:!!o.h4.taken};
   if(o.w)D.w={pow:o.w.pow|0,skill:o.w.skill|0,ss:!!o.w.ss};
-  D.ssOn=!!o.ssOn&&D.w.ss;D.q=o.q&&(o.q.t==='bean'||o.q.t==='kill')?o.q:null}}catch(e){}}
+  D.ssOn=!!o.ssOn&&D.w.ss;D.wished=!!o.wished;D.q=o.q&&(o.q.t==='bean'||o.q.t==='kill')?o.q:null}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
 const cooling=()=>Date.now()<D.cool;
-window.hasWished=()=>D.cool>0;
+window.hasWished=()=>D.wished||D.cool>0;
 const hasAll=()=>D.b.every(n=>n>0);
 const $=id=>document.getElementById(id);
 const stage=document.querySelector('.stage');
@@ -233,7 +233,7 @@ function applyWish(k){
   else if(k==='skill'){D.w.skill++;window.skillLv=D.w.skill}
   else if(k==='bean'){if(window.TreeAPI){TreeAPI.levelUp(2);TreeAPI.addStock(10,10)}}
   else if(k==='ss'){D.w.ss=true;D.ssOn=true;recalc()}
-  D.b=D.b.map(n=>Math.max(0,n-1));D.cool=Date.now()+CD_MS;D.h4.taken=true;drops=[];save();renderBar();
+  D.b=D.b.map(n=>Math.max(0,n-1));D.wished=true;D.cool=Date.now()+CD_MS;D.h4.taken=true;drops=[];save();renderBar();
   closeModal();panelOpen=true;       // giữ game dừng cho tới khi cảnh ước kết thúc
   sum.out=performance.now();sum.flash=1;tone(660,.3,'sine',.06,600);setTimeout(()=>tone(990,.4,'sine',.06,600),200);
   setTimeout(()=>noteMsg('🐉 Điều ước đã thành! Ngọc rồng sẽ tái xuất sau 5 phút.'),1000)}
