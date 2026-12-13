@@ -21,7 +21,7 @@ function spawnDrops(m){const T=m.T,list=[{k:'coin',amt:rnd(T.gold[0],T.gold[1])}
 let lastFull=-999;
 function drawDrops(dt){const chest=-player.y+60;
  for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.age+=dt;if(d.age>d.life){drops.splice(i,1);continue}
-  const dist=Math.hypot(d.x-player.x,d.alt-chest),full=d.k!=='coin'&&!ITEMS[d.k].slot&&!bag.find(b=>b.k===d.k)&&bag.length>=BAG_MAX||(ITEMS[d.k]&&ITEMS[d.k].slot&&bag.length>=BAG_MAX);
+  const dist=Math.hypot(d.x-player.x,d.alt-chest),full=d.k!=='coin'&&!ITEMS[d.k].slot&&!bag.find(b=>b.k===d.k)&&bag.length>=BAG_MAX||(false&&bag.length>=BAG_MAX);
   if(d.age>22&&dist<150&&!full)d.mag=true;
   if(d.mag){const sp=Math.min(dist,8*dt);if(dist>1){d.x+=(player.x-d.x)/dist*sp;d.alt+=(chest-d.alt)/dist*sp}}
   else if(!d.rest){d.vy-=.45*dt;d.alt+=d.vy*dt;d.x+=d.vx*dt;d.vx*=Math.pow(.985,dt);if(d.alt<=0){d.alt=0;if(Math.abs(d.vy)>2.6)d.vy=-d.vy*.45;else{d.rest=true;d.vy=0}}}

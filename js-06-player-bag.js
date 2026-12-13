@@ -3,7 +3,7 @@ const SPR={};
 for(const k in MS){const o=MS[k],im=new Image();im.src=o.u;SPR[k]={im,w:o.w,h:o.h,ax:o.ax,ay:o.ay,f:o.f,wh:null};}
 function whiten(s){const cv=document.createElement('canvas');cv.width=s.im.naturalWidth||1;cv.height=s.im.naturalHeight||1;const g=cv.getContext('2d');g.drawImage(s.im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);s.wh=cv;}
 let totalKills=0;const bag=[],equip={gloves:null,armor:null,pants:null,boots:null,ring:null};
-const BAG_MAX=20,SAVE_KEY='langque_ban14_save';
+const BAG_MAX=40,SAVE_KEY='langque_ban14_save';
 const QUICK={hp:'potion',mp:'mp_m'},POT_TIERS={hp:['hp_s','potion','hp_l'],mp:['mp_s','mp_m','mp_l']},TIER_LBL={hp_s:'Nhỏ',potion:'Thường',hp_l:'Lớn',mp_s:'Nhỏ',mp_m:'Thường',mp_l:'Lớn'};
 const expNeed=l=>60+(l-1)*50;
 const ITEMS={
