@@ -111,7 +111,7 @@ const HUE=[null,110,215,280,48];let painted='';
 function paint(){
   if(typeof walkSpr==='undefined'||!walkSpr[0])return;
   const h=s=>equip[s]?HUE[ITEMS[equip[s]].tier]:null,c={a:h('armor'),p:h('pants'),g:h('gloves'),b:h('boots')},key=JSON.stringify(c);
-  const all=[...Object.values(walkSpr),...Object.values(poseSpr)].filter(s=>s&&s.cv);
+  const all=[...Object.values(walkSpr),...Object.values(poseSpr)].filter(s=>s&&s.cv&&!(window.ssjSpr||[]).includes(s));
   if(!all.length||(key===painted&&all[0].tint===key))return;painted=key;
   for(const s of all){
     s.orig=s.orig||s.cv;s.tint=key;

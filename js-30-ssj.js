@@ -12,33 +12,34 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let rage=0,on=0,end=0,orig=null,spr=[],lastHp=null,lastKill=null;
 window.ssjUnlock=n=>{if(n>S.u){S.u=n;S.sel=n;save();noteMsg('⚡ Mở khóa '+L[n].n+'!')}};
 
-/* cắt ảnh 5 cấp x 6 dáng (đứng, bay, đá, gồng, kame, trúng đòn) + xóa nền trắng */
-const im=new Image();im.onload=()=>{
- const W=im.width,H=im.height,all=document.createElement('canvas');all.width=W;all.height=H;
- const g=all.getContext('2d');g.drawImage(im,0,0);
- const d=g.getImageData(0,0,W,H),p=d.data,seen=new Uint8Array(W*H),q=[];
- const add=n=>{if(!seen[n]){seen[n]=1;const j=n*4;if(Math.min(p[j],p[j+1],p[j+2])>240){p[j+3]=0;q.push(n)}}};
- for(let x=0;x<W;x++){add(x);add((H-1)*W+x)}for(let y=0;y<H;y++){add(y*W);add(y*W+W-1)}
- while(q.length){const n=q.pop(),x=n%W;if(x)add(n-1);if(x<W-1)add(n+1);if(n>=W)add(n-W);if(n<W*(H-1))add(n+W)}
- g.putImageData(d,0,0);
- const X=[0,182,390,585,765,978,1152],Y=[0,176,348,524,696,864],AX=[98,285,475,672,845,1065],FY=[167,339,511,686,854],s=1.15,flat=[null];
- for(let r=0;r<5;r++){spr[r+1]=AX.map((ax,i)=>{
-  const c=document.createElement('canvas');c.width=X[i+1]-X[i];c.height=Y[r+1]-Y[r];
-  c.getContext('2d').drawImage(all,X[i],Y[r],c.width,c.height,0,0,c.width,c.height);
-  const o=bake(c,s,ax-X[i],FY[r]-Y[r]);o.vt=14*s;flat.push(o);return o})}
- window.ssjSpr=flat};im.src='ssj-poses.jpg';
+/* atlas cắt sẵn: 5 hàng (cấp) x 21 khung: đứng 0-1, chạy 2-5, nhảy 6-9, đòn 10-13, gồng 14-17, bay 18, kame 19, trúng đòn 20 */
+const im=new Image(),flat=[null],W=320,H=190;
+function get(r){
+ if(!spr[r]){spr[r]=[];for(let i=0;i<21;i++){const c=document.createElement('canvas');c.width=W;c.height=H;
+  c.getContext('2d').drawImage(im,i*W,(r-1)*H,W,H,0,0,W,H);const o=bake(c,1.15,W/2,H-10);o.vt=14;spr[r].push(o);flat.push(o)}}
+ return spr[r]}
+im.onload=()=>{const a=get(1);flat.splice(1,0,...[0,18,13,17,19,20].map(i=>a[i]));window.ssjSpr=flat};
+im.src='ssj-atlas.webp';
 
-/* đổi dáng theo hành động */
-let ph=0,hurtU=0,chU=0;
+/* đổi khung hình theo hành động */
+let ph=0,hurtU=0,chU=0,combo=0,lastP=0;
 function pose(){
- if(!on)return;const now=performance.now(),a=spr[on];
- if(hp<ph-.5)hurtU=now+350;ph=hp;
- const f=now<hurtU?5:skillEffect?(skillEffect.kind==='beam'?4:3):now<chU?3:null;
- walkSpr.forEach((_,i)=>walkSpr[i]=a[f??(i>=4?1:0)]);
- poseSpr.forEach((_,i)=>poseSpr[i]=a[f??(i===2?1:i===3?2:0)]);
+ if(!on)return;const t=performance.now(),a=get(on),step=Math.floor(t/110)%4;
+ if(hp<ph-.5)hurtU=t+350;ph=hp;
+ if(player.punch>lastP)combo++;lastP=player.punch;
+ let f;
+ if(t<hurtU)f=20;
+ else if(skillEffect)f=skillEffect.kind==='beam'?19:14+step;
+ else if(player.punch>0)f=10+combo%4;
+ else if(t<chU)f=14+Math.min(3,Math.floor((800-(chU-t))/200));
+ else if(flyMode)f=18;
+ else if(!player.ground)f=player.vy<-3?7:player.vy<3?8:9;
+ else if(Math.abs(player.vx)>.5)f=2+step;
+ else f=Math.floor(t/350)%2;
+ walkSpr.fill(a[f]);poseSpr.fill(a[f]);
  requestAnimationFrame(pose)}
 function start(){
- if(on||!S.u||rage<100||!spr[S.sel]||!walkSpr[0])return;
+ if(on||!S.u||rage<100||!im.naturalWidth||!walkSpr[0])return;
  on=S.sel;rage=0;let dur=30;try{if(localStorage.getItem('lq_ssj_break'))dur=60}catch(e){}
  end=Date.now()+dur*1000;orig=[walkSpr.slice(),poseSpr.slice()];ph=hp;chU=performance.now()+800;pose();
  recalc();noteMsg('⚡ Biến hình '+L[on].n+'!');tone(200,.6,'sawtooth',.07,600);ui()}
