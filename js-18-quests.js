@@ -28,11 +28,12 @@ document.head.appendChild(st);
 const dlg=document.createElement('div');dlg.id='qDlg';dlg.hidden=true;document.querySelector('.stage').appendChild(dlg);
 let lines=[],li=0,after=null;
 function show(){const last=li>=lines.length-1;
-  dlg.innerHTML='<b>🐢 Quy Lão</b><p>'+lines[li]+'</p><div>'+(last?'<button data-a="close">Đóng</button>':'<button data-a="skip">Bỏ qua</button><button data-a="next">Tiếp</button>')+'</div>'}
+  dlg.innerHTML='<b>🐢 Quy Lão</b><p>'+lines[li]+'</p><div>'+(questStage>=1?'<button data-a="ball">🔮 Ngọc rồng</button>':'')+(last?'<button data-a="close">Đóng</button>':'<button data-a="skip">Bỏ qua</button><button data-a="next">Tiếp</button>')+'</div>'}
 function open(l,fn){lines=l;li=0;after=fn||null;dlg.hidden=false;show()}
 dlg.addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;e.preventDefault();
-  const a=b.dataset.a;if(a==='next'){li++;show()}else if(a==='skip'){li=lines.length-1;show()}else{dlg.hidden=true;const f=after;after=null;if(f)f()}});
+  const a=b.dataset.a;if(a==='ball'){dlg.hidden=true;after=null;dragonTalk()}else if(a==='next'){li++;show()}else if(a==='skip'){li=lines.length-1;show()}else{dlg.hidden=true;const f=after;after=null;if(f)f()}});
 
+const dragonTalk=talkToRoshi;
 talkToRoshi=function(){
   if(!dlg.hidden)return;
   const x=q();if(questStage<2)questStage=2;

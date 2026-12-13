@@ -33,6 +33,7 @@ function updateCdText(){const el=bar.querySelector('.cdt');if(!el)return;let t='
 const callBtn=$('callShenron'),ssBtn=$('ssBtn'),radarBtn=$('radarBtn');
 function updateButtons(){callBtn.hidden=!(hasAll()&&!cooling());ssBtn.hidden=!D.w.ss;ssBtn.classList.toggle('active',D.ssOn)}
 
+window.giveBall=giveBall;
 function giveBall(star,msg){
   D.b[star-1]++;save();renderBar();
   addFloat(player.x,-225,'🔮 Ngọc rồng '+star+'★!','#ffc34a');
