@@ -15,7 +15,7 @@ const end=msg=>{R=null;keys={};saveGame();show(`<div style="text-align:center;pa
 function menuG(){if(panelOpen)return;show('<h3>🛸 Bulma: Phòng Trọng Lực</h3><div>Sống 60 giây, né laser. Mất 2% HP mỗi giây, ăn 🫘 để hồi.</div>'+Object.entries(G10).map(([k,v])=>btn('g'+k,`x${k} · ${v.cost} vàng`)).join('')+btn('x','Thoát'))}
 const today=()=>new Date().toLocaleDateString('vi-VN');
 function menuT(){if(panelOpen)return;if(level<25&&!S.nappa)return noteMsg('🔒 Thần Điện: cần cấp 25 hoặc đã hạ Nappa');
- const left=2-(S.day===today()?S.n:0);show(`<h3>⛩️ Phòng Tinh Thần & Thời Gian</h3><div>Còn ${left}/2 lượt hôm nay</div>`+(left>0?btn('f','⚔️ Đấu Ảo Ảnh')+btn('m','🧘 Ngồi thiền (60 giây)'):'')+btn('x','Thoát'))}
+ const left=10-(S.day===today()?S.n:0);show(`<h3>⛩️ Phòng Tinh Thần & Thời Gian</h3><div>Còn ${left}/10 lượt hôm nay</div>`+(left>0?btn('f','⚔️ Đấu Ảo Ảnh')+btn('m','🧘 Ngồi thiền (60 giây)'):'')+btn('x','Thoát'))}
 function enter(mode,lv){
  const pads=btn('l','◀')+btn('r','▶')+(mode==='m'?btn('k','🔥 Giữ GỒNG KI'):btn('j','⤒ Nhảy'))+(mode==='f'?btn('a','👊')+btn('b','💥'):'')+btn('x','Thoát');
  show(`<canvas width="960" height="378" style="width:100%;max-height:70vh;object-fit:contain"></canvas><div>${pads}</div>`);
@@ -24,7 +24,7 @@ function enter(mode,lv){
 ui.addEventListener('pointerdown',ev=>{const b=ev.target.closest('button');if(!b)return;const k=b.dataset.k;
  if(k==='x')return close();
  if(!R){if(k[0]==='g'){const v=G10[k.slice(1)];if(gold<v.cost)return b.textContent='Không đủ vàng';gold-=v.cost;saveGame();enter('g',+k.slice(1))}
-  else if(k==='f'||k==='m'){if(S.day!==today()){S.day=today();S.n=0}if(S.n>=2)return;S.n++;save();enter(k)}return}
+  else if(k==='f'||k==='m'){if(S.day!==today()){S.day=today();S.n=0}if(S.n>=10)return;S.n++;save();if(k==='f'){close();arena()}else enter(k)}return}
  keys[k]=1;b.setPointerCapture(ev.pointerId);b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys[k]=0});
 const power=()=>Math.max(maxHp/18,(30+kiAtk)*(1+atkBonus/100));
 function win(){const r=R;
@@ -63,6 +63,34 @@ function run(now){const r=R;if(!r)return;const dt=Math.min(.05,(now-r.last)/1000
  if(r.hp<=0)return end('💀 Bạn đã kiệt sức, chưa qua được.');
  if(r.mode!=='f'&&r.t>=60){if(r.bank)gainExp(Math.round(r.bank),player.x);return win()}
  requestAnimationFrame(run)}
+/* ĐẤU ẢO ẢNH ngay trong thế giới game: cần điều khiển + chiêu như bên ngoài */
+let A=null;
+function arena(){
+ const dm=maxHp*.09*(100+defv)/100,hpE=Math.max(maxHp,(30+kiAtk)*(1+atkBonus/100))*60;
+ enterMap('dino');
+ MT.shadow={...MT.nappa,name:'Ảo Ảnh',hp:hpE,exp:0,gold:[0,0],armor:1,def:0,spd:2.8,aggro:2000,wind:32,cd:50,hitLen:6,atk:MT.nappa.atk.map(a=>({...a,dmg:dm,range:420}))};
+ world=1500;player.x=420;cam=0;mobs=[makeMob('shadow',900)];A={m:mobs[0],n:0,tp:240,last:''};
+ noteMsg('⚔️ Đánh bại Ảo Ảnh! Tia tím: NHẢY. Vùng nổ: CHẠY. Tới cổng để bỏ cuộc');arenaTick()}
+function arenaTick(){
+ if(!A)return;const m=A.m;
+ if(m.state==='wind'&&A.last!=='wind')MT.shadow.beam=++A.n%2?'#b26bff':null;
+ A.last=m.state;
+ if(m.state==='move'&&--A.tp<=0){A.tp=260;m.x=Math.max(100,Math.min(1400,player.x-player.dir*150));m.cd=Math.max(m.cd,25)}
+ if(!aliveM(m)){A.m=null;const first=S.win!==today(),k=first?50:10;S.win=today();S.ki+=k;A=null;save();recalc();try{localStorage.setItem('lq_ssj_break','1')}catch(e){}if(window.ssjUnlock)ssjUnlock(3);
+  setTimeout(()=>{enterMap('village');end('🏆 Thắng Ảo Ảnh!<br>+'+k+' sức đánh chưởng')},900);return}
+ if(hp<=maxHp*.15){enterMap('village');return end('💀 Bạn đã kiệt sức, thử lại nhé.')}
+ requestAnimationFrame(arenaTick)}
+const em=enterMap;enterMap=to=>{A=null;em(to)};
+const dmg0=damageMob;damageMob=(m,d,cr)=>dmg0(m,m.type==='shadow'?Math.min(d,m.max*(cr?.035:.025)):d,cr);
+const sd=spawnDrops;spawnDrops=m=>{if(m.type!=='shadow')sd(m)};
+const bgd=backgroundDino;backgroundDino=()=>{if(A&&bg.t.naturalWidth)ctx.drawImage(bg.t,0,0,960,540);else bgd()};
+const dm1=drawMob;drawMob=m=>{const a=window.ssjSpr;if(m.type!=='shadow'||!a)return dm1(m);
+ if(m.state==='dead')return;
+ const i={hit:6,die:6,wind:4,attack:5}[m.state]||(Math.abs(player.x-m.x)>200?2:1),o=a[i],x=m.x-cam;
+ ctx.save();ctx.translate(x,430);
+ if(m.state==='wind'){ctx.fillStyle='#ff333366';if(MT.shadow.beam)ctx.fillRect(m.dir>0?0:-900,-105,900,70);else{ctx.beginPath();ctx.ellipse((m.bx??m.x)-m.x,0,100,18,0,0,7);ctx.fill()}}
+ ctx.scale(m.dir,1);ctx.filter='hue-rotate(230deg) brightness(.85)';ctx.drawImage(o.cv,-o.cv.width/DPR/2,-o.cv.height/DPR,o.cv.width/DPR,o.cv.height/DPR);ctx.restore();
+ ctx.fillStyle='#000a';ctx.fillRect(x-62,230,124,12);ctx.fillStyle='#e33';ctx.fillRect(x-60,232,120*Math.max(0,m.hp)/m.max,8)};
 /* NPC Bulma ở trạm, cổng Thần Điện ở làng */
 const BX=170,TX=2650;
 const bd=backgroundDino;backgroundDino=()=>{bd();if(mapId!=='station')return;const x=BX-cam,y=433;ctx.save();
