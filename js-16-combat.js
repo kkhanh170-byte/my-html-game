@@ -74,7 +74,7 @@ function autoHeal(now){
 }
 function stopAuto(msg){window.autoMode=false;const b=document.getElementById('h2Auto');if(b)b.classList.remove('on');stickX=0;stickY=0;noteMsg(msg)}
 function walk(x,stop){const d=x-player.x;stickY=flyMode?.9:0;stickX=Math.abs(d)>stop?Math.sign(d):0}
-let aim=null,aimAt=0,aimHp=0;
+let aim=null,aimAt=0,aimHp=0,dAim=null,dAt=0,dBest=0,dSeen=0;
 window.autoStep=function(){
   if(!window.autoMode||panelOpen||fadeDir||pendingDeath)return;
   if(typeof stickPointer!=='undefined'&&stickPointer!==null)return;          // đang tự kéo cần -> ưu tiên người chơi
@@ -82,10 +82,14 @@ window.autoStep=function(){
   autoHeal(now);
   if(mapId!=='dino'){stopAuto('Auto: hãy vào Map Khủng Long để có quái đánh.');return}
   let tg=null,best=1e9;for(const m of mobs){if(!aliveM(m)||m._skip>now)continue;const d=Math.abs(m.x-player.x);if(d<best){best=d;tg=m}}
-  let drop=null,bd=1e9;for(const d of drops){if(d._skip)continue;const q=Math.abs(d.x-player.x);if(q<bd&&q<380){bd=q;drop=d}}
-  // chỉ nhặt đồ khi đồ gần hơn quái (tránh chạy qua lại); quá 2,5 giây không nhặt được thì bỏ qua
-  if(drop&&(!tg||bd<best)){if(!drop._t)drop._t=now;if(now-drop._t>2500)drop._skip=true;walk(drop.x,8);return}
-  if(!tg){if(mobs.some(aliveM)){stickX=0;return}stopAuto('Auto: đã hạ hết quái 🏆');return}
+  /* nhặt đồ + ngọc trên TOÀN bản đồ; quái ở sát bên (<=220) thì đánh trước */
+  let drop=null,bd=1e9;for(const d of drops.concat(window.ballList?ballList():[])){if(d._skip)continue;const q=Math.abs(d.x-player.x);if(q<bd){bd=q;drop=d}}
+  if(drop&&(!tg||best>220)){
+    // 2,5 giây không lại gần thêm được (túi đầy, đồ kẹt...) thì bỏ qua món đó
+    if(drop!==dAim||now-dSeen>300||bd<dBest-10){dAim=drop;dBest=bd;dAt=now}else if(now-dAt>2500)drop._skip=true;
+    dSeen=now;walk(drop.x,8);return}
+  const chest=window.caveChest?caveChest():null;if(chest!=null){walk(chest,20);return}   // bí cảnh: tự đến mở hòm
+  if(!tg){stickX=0;stickY=flyMode?.9:0;return}                                  // chờ quái hồi sinh, Auto không tự tắt
   const dx=tg.x-player.x,ad=Math.abs(dx),diff=(tg.alt||0)+player.y;            // diff > 0: quái cao hơn mình
   if(ad<260)player.dir=dx<0?-1:1;
   walk(tg.x,96);

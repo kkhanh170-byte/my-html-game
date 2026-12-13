@@ -20,6 +20,9 @@ function leave(){
 }
 out.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();leave()});
 
+/* Auto dùng: hạ hết quái canh thì trả về vị trí hòm */
+window.caveChest=()=>R&&!mobs.some(aliveM)?R.cx:null;
+
 const fr=frame;
 frame=function(now){
   fr(now);

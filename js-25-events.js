@@ -8,7 +8,7 @@ gainExp=function(n,x){ex(bless>0?n*2:n,x)};
 const EV=[
  ()=>{ if(level<6)return false;                                   // boss xâm chiếm
    boss=makeMob('nappa',Math.min(world-200,player.x+550));const hpx=300+level*140;boss.hp=boss.max=hpx;
-   boss.T={...boss.T,name:'Lv.'+level+' Kẻ Xâm Lăng',hp:hpx};mobs.push(boss);noteMsg('🚨 Kẻ Xâm Lăng tấn công! Hạ hắn để lấy ngọc rồng.');return true},
+   boss.T={...boss.T,name:'Lv.'+level+' Kẻ Xâm Lăng',hp:hpx};boss.once=true;mobs.push(boss);noteMsg('🚨 Kẻ Xâm Lăng tấn công! Hạ hắn để lấy ngọc rồng.');return true},
  ()=>{chest={x:Math.max(120,Math.min(world-200,player.x+(Math.random()<.5?-1:1)*420))};noteMsg('💰 Kho báu vừa rơi xuống map! Tìm rương vàng.');return true},
  ()=>{sky=420;bless=3600;hp=maxHp;mana=maxMana;noteMsg('🐉 Rồng Thần xuất hiện: hồi đầy máu, mana và x2 EXP trong 1 phút!');tone(110,1.2,'sawtooth',.07,300);return true}
 ];

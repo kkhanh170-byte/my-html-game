@@ -17,6 +17,7 @@ function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){
   D.ssOn=!!o.ssOn&&D.w.ss;D.wished=!!o.wished;D.q=o.q&&(o.q.t==='bean'||o.q.t==='kill')?o.q:null}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
 const cooling=()=>Date.now()<D.cool;
+window.ballList=()=>drops.filter(d=>d.map===mapId);
 window.hasWished=()=>D.wished||D.cool>0;
 const hasAll=()=>D.b.every(n=>n>0);
 const $=id=>document.getElementById(id);

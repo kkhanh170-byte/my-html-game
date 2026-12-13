@@ -39,7 +39,7 @@ function updateMob(m,dt){
  if(S==='hit'){m.st+=dt;if(m.st>=T.hitLen){m.state='move';m.cd=Math.max(m.cd,18)}return}
  if(S==='move'){
   const a=T.atk[m.combo%T.atk.length];
-  if(ad<T.aggro){m.dir=d>0?1:-1;
+  if(ad<T.aggro||m.hunt){m.dir=d>0?1:-1;
    if(!T.fly){if(ad>a.range*.8)m.x+=m.dir*T.spd*dt;if(m.cd<=0&&ad<=a.range&&(player.y>-200||T.boss)){m.state='wind';m.st=0;m.atkA=a;m.combo++}}
    else{const want=T.alt+Math.sin(m.ph*.8)*16;m.alt+=(want-m.alt)*ease(.06,dt);if(ad>230)m.x+=m.dir*T.spd*dt;else if(ad<150)m.x-=m.dir*T.spd*.6*dt;m.x+=Math.sin(m.ph*.9)*.6*dt;
     if(m.cd<=0&&ad<420){m.state='wind';m.st=0;m.atkA=a;m.combo++}}
@@ -81,10 +81,17 @@ function drawMob(m){
   ctx.font='800 9px "Baloo 2",sans-serif';ctx.textAlign='center';ctx.lineWidth=2.4;ctx.strokeStyle='rgba(0,0,0,.8)';const tx=Math.ceil(m.hp)+'/'+m.max;ctx.strokeText(tx,sx,top+8.5);ctx.fillStyle='#fff';ctx.fillText(tx,sx,top+8.5);
   ctx.font='800 12px "Baloo 2",sans-serif';ctx.fillStyle=T.elite?'#ffd27b':'#e9f6dc';const nm=(T.boss?'💀 BOSS ':T.elite?'👑 ':'')+T.name;ctx.strokeText(nm,sx,top-6);ctx.fillText(nm,sx,top-6);ctx.textAlign='left'}
 }
+function respawnMob(m){
+ let x=m.home;
+ if(Math.abs(player.x-x)<350)x=player.x+450<world-150?player.x+450:player.x-450;   // không hiện đè lên người chơi
+ delete m.p2;delete m.tint;m._skip=0;
+ Object.assign(m,makeMob(m.type,x),{home:m.home,hunt:!m.T.boss});
+ addFx(m.x,-mobCY(m),'ring')}
 function updateDrawMobs(dt){
  for(const m of mobs){updateMob(m,dt);m.x=Math.max(130,Math.min(world-150,m.x));
   const k=mobSprKey(m);if(k!==m.cur){m.prev=m.cur;m.cur=k;m.blend=0}
   if(m.blend<1){m.blend=Math.min(1,m.blend+dt/7);if(m.blend>=1)m.prev=null}
-  if(m.state==='dead'&&!m.T.elite&&m.dead>1300&&Math.abs(player.x-m.home)>700)Object.assign(m,makeMob(m.type,m.home))}
+  /* hồi sinh: thường 8s, tinh anh 30s, boss 3 phút; quái hồi sinh tự tìm đến người chơi (boss thì đứng chờ) */
+  if(m.state==='dead'&&!m.realm&&!m.extra&&!m.once&&m.dead>(m.T.boss?10800:m.T.elite?1800:480))respawnMob(m)}
  for(const m of mobs){if(m.T.boss&&(m.state==='wind'||(m.state==='attack'&&!m.did)))drawBossTele(m);drawMob(m)}drawPillars(dt)}
 
