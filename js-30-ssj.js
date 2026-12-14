@@ -12,6 +12,7 @@ try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{S.r=Math.floor(rage);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const addR=n=>{rage=Math.min(MAXR,rage+n);if(Math.floor(rage)!==S.r)save()};
 let rage=Math.max(0,Math.min(MAXR,+S.r||0)),on=0,end=0,orig=null,spr=[],lastHp=null,lastKill=null;
+window.ssjRage=n=>addR(n);
 window.ssjUnlock=n=>{if(n>S.u){S.u=n;S.sel=n;save();noteMsg('⚡ Mở khóa '+L[n].n+'!')}};
 
 /* atlas cắt sẵn: 5 hàng (cấp) x 21 khung: đứng 0-1, chạy 2-5, nhảy 6-9, đòn 10-13, gồng 14-17, bay 18, kame 19, trúng đòn 20 */

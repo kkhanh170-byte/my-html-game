@@ -26,6 +26,7 @@ const THEME={
   p1:['#3fb5a0','#1f6f78','#9bf0d2'], p2:['#7a3022','#3a1118','#ff8a1f'], p3:['#8a3a22','#4f1d14','#d9743a']
 };
 function areaKey(){
+  if(window.inThap)return null;
   if(mapId==='village')return 'village';
   if(mapId!=='dino')return null;
   const p=planetNow();if(p)return 'p'+p;
@@ -90,7 +91,7 @@ const PORTALS={
   z2:[{x:110,name:'Địa Cầu',req:0,to:'earth',col:['#9ff0ff','#5a7dff'],back:EARTH_PORTALS[1].x-120}]
 };
 function portalsNow(){
-  if(mapId!=='dino'||planetNow())return null;
+  if(mapId!=='dino'||planetNow()||window.inThap)return null;
   return PORTALS[zone];
 }
 function drawPortal(p){

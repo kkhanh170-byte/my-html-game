@@ -6,7 +6,7 @@
    Dữ liệu cũ luôn được chụp lại trước khi nâng cấp (khóa lq_bk_premig). */
 (function(){
 'use strict';
-const CUR=6,VER_KEY='lq_save_ver',MAIN='langque_ban14_save';
+const CUR=7,VER_KEY='lq_save_ver',MAIN='langque_ban14_save';
 /* khóa thuộc game (cùng github.io có thể có game khác nên chỉ lấy theo tiền tố) */
 const isGame=k=>/^(langque_|lq_|orbs7$)/.test(k)&&!/^lq_bk_/.test(k)&&k!==VER_KEY;
 const ls={
@@ -30,6 +30,7 @@ const MIG={
     const K='langque_ban18_dragon',o=parse(d[K]);
     if(o&&((o.w&&(o.w.pow>0||o.w.skill>0||o.w.ss))||o.cool>0)){o.wished=true;d[K]=JSON.stringify(o)}
   },
+  6:d=>{}, /* v7: thêm khóa lq_thap */
   5:d=>{ /* v6: lq_ssj thêm điểm nộ tích trữ (r) */
     const o=parse(d.lq_ssj);if(o&&typeof o==='object'&&o.r==null){o.r=0;d.lq_ssj=JSON.stringify(o)}
   },

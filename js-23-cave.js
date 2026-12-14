@@ -27,7 +27,7 @@ const fr=frame;
 frame=function(now){
   fr(now);
   if(!R){
-    if(mapId!=='dino'||!ready())return;                        // đã vào rồi thì cửa hang biến mất
+    if(mapId!=='dino'||window.inThap||!ready())return;                        // đã vào rồi thì cửa hang biến mất
     const x=caveX()-cam,h=-player.y,y=230;
     if(x>-90&&x<ctx.canvas.width+90){ctx.save();
       ctx.fillStyle='#6b4a33';ctx.beginPath();ctx.ellipse(x,y,62,48,0,0,6.283);ctx.fill();

@@ -4,6 +4,7 @@ const PL=[{n:'Địa Cầu',lv:'1–15',d:'Khủng long, tinh anh, boss khu vự
 {n:'Hỏa Nham',lv:'35–60',d:'Bọ Dung Nham, Người Đá, boss Phượng Hoàng Tro',c:'#c2371f,#2b0b12'}];
 let planet=0,cut=null,armed=true,orbs=[];window.getPlanet=()=>planet;const NEED=[1,15,35];
 try{orbs=JSON.parse(localStorage.getItem('orbs7')||'[]')}catch(e){}
+window.giveOrb=()=>{const L=[1,2,3,4,5,6,7].filter(n=>!orbs.includes(n));if(!L.length)return 0;const n=L[Math.random()*L.length|0];orbs.push(n);try{localStorage.setItem('orbs7',JSON.stringify(orbs))}catch(e){}return n};
 let g;
 const P=(pts,fill,line='#1b1224')=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fillStyle=fill;g.fill();if(line){g.strokeStyle=line;g.lineWidth=3;g.lineJoin='round';g.stroke()}};
 const O=(x,y,a,b,fill,line='#1b1224',r=0)=>{g.beginPath();g.ellipse(x,y,a,b,r,0,7);g.fillStyle=fill;g.fill();if(line){g.strokeStyle=line;g.lineWidth=3;g.stroke()}};
